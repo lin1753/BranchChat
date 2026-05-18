@@ -1,0 +1,1131 @@
+开发任务拆解文档 v0.1
+目标：
+
+把 MVP 开发拆成可执行阶段
+每个阶段都有明确输入、输出、实现范围和验收标准
+让 Claude Code 可以按顺序稳定产出代码
+避免一开始并行开发过多模块导致结构失控
+1. 开发总原则
+1.1 先跑通主链路，再做优化
+MVP 只关注这条链路：
+
+导入聊天记录
+生成 raw messages
+切分 commits
+生成 snapshots
+浏览 timeline
+创建 branch
+branch 聊天
+branch 结束
+生成 diff
+任何不直接服务这条链路的功能，都后置。
+
+1.2 先同步实现，再异步化
+第一版所有流程都可以同步执行：
+
+import pipeline
+segmentation pipeline
+snapshot pipeline
+branch reply pipeline
+diff pipeline
+不要一开始上：
+
+Celery
+Redis
+后台 worker
+复杂任务调度
+1.3 先 stub，后增强
+有些模块第一版只要先占位即可：
+
+embedding 检索
+高级 memory retrieval
+复杂 branch end judge
+高级 diff 分析
+1.4 每个阶段都必须可运行
+每完成一个阶段，都应该满足：
+
+服务可启动
+数据库可迁移
+至少一个接口可验证
+不要积累大量“写了但没跑”的代码
+2. 阶段总览
+建议分 7 个阶段：
+
+项目初始化与工程骨架
+数据库与 ORM
+导入链路
+timeline 主线
+branch 核心
+diff 闭环
+稳定性与打磨
+3. 阶段 1：项目初始化与工程骨架
+3.1 目标
+搭好后端项目骨架，确保服务能启动。
+
+3.2 输入
+已有文档：
+
+系统架构设计 v0.1
+FastAPI 后端骨架设计文档 v0.1
+3.3 Claude Code 任务
+初始化 Python 项目
+安装基础依赖
+创建目录结构
+创建 app/main.py
+创建 app/core/config.py
+创建 app/db/base.py
+创建 app/db/session.py
+创建空的 router / service / pipeline / prompt 文件
+创建 GET /health
+3.4 本阶段不做
+数据库模型
+Alembic
+业务逻辑
+LLM 调用
+3.5 验收标准
+uvicorn app.main:app --reload 能启动
+GET /health 返回：
+json
+ 
+{
+  "data": {
+    "status": "ok"
+  }
+}
+3.6 给 Claude Code 的指令模板
+text
+ 
+根据《FastAPI 后端骨架设计文档 v0.1》，初始化 backend 工程骨架。
+
+要求：
+1. 使用 FastAPI
+2. 创建文档中定义的目录结构
+3. 创建 main.py、config.py、db/base.py、db/session.py
+4. 创建 health router，并实现 GET /health
+5. 所有空模块先创建文件，不需要实现业务逻辑
+6. 保持代码简洁，不引入额外框架
+4. 阶段 2：数据库与 ORM
+4.1 目标
+建立数据库连接、ORM 模型、Alembic 迁移。
+
+4.2 输入
+已有文档：
+
+数据库设计 v0.1
+SQLAlchemy 模型草稿 + Alembic 初始化方案
+4.3 Claude Code 任务
+接入 SQLAlchemy 2.x
+接入 Alembic
+创建全部 ORM 模型
+配置 app/models/__init__.py
+配置 Alembic env.py
+生成初始 migration
+执行 migration
+确认 PostgreSQL 中所有核心表创建成功
+4.4 本阶段不做
+复杂索引优化
+向量检索逻辑
+业务 service
+4.5 验收标准
+alembic upgrade head 成功
+Postgres 中存在：
+repos
+upload_files
+raw_messages
+commits
+snapshots
+branches
+branch_messages
+diff_reports
+memory_chunks
+embeddings
+jobs
+4.6 给 Claude Code 的指令模板
+text
+ 
+根据《SQLAlchemy 模型草稿 + Alembic 初始化方案》，实现后端数据库层。
+
+要求：
+1. 使用 SQLAlchemy 2.x
+2. 使用 Alembic
+3. 创建文档中的 ORM 模型
+4. 配置 Alembic 自动发现 metadata
+5. 支持 PostgreSQL + pgvector
+6. 生成初始 migration，并确保能 upgrade head
+7. 不要实现业务逻辑，只完成数据库层
+5. 阶段 3：导入链路
+5.1 目标
+实现聊天记录导入，生成 repo 和 raw_messages。
+
+5.2 输入
+已有文档：
+
+API 设计文档 v0.1
+FastAPI 后端骨架设计文档 v0.1
+5.3 Claude Code 任务
+实现 POST /api/imports
+实现文件保存逻辑
+创建 repo
+创建 upload_file 记录
+实现一个最小 parser
+将解析结果标准化为 raw_messages
+批量写入 raw_messages
+返回导入结果
+5.4 第一版 parser 要求
+只支持一种简单格式，例如：
+
+text
+ 
+2024-06-14 22:10 user: 最近怎么样
+2024-06-14 22:11 friend: 还行，就是有点累
+不要一开始兼容多平台复杂导出格式。
+
+5.5 本阶段不做
+segmentation
+snapshot
+branch
+diff
+5.6 验收标准
+能上传测试聊天文件
+能创建 repo
+能写入 raw_messages
+GET /api/repos 能看到新 repo
+5.7 给 Claude Code 的指令模板
+text
+ 
+根据《API 设计文档 v0.1》，实现导入链路。
+
+要求：
+1. 实现 POST /api/imports
+2. 支持 multipart/form-data 上传文件
+3. 保存原始文件到本地 data/uploads
+4. 创建 repo 和 upload_file 记录
+5. 实现一个最小聊天记录 parser，只支持固定文本格式
+6. 将消息标准化后写入 raw_messages
+7. 返回 repo_id、repo_name、friend_name、message_count
+8. 暂时不要做 commit/snapshot 生成
+6. 阶段 4：timeline 主线
+6.1 目标
+从 raw_messages 生成 commits 和 snapshots，并提供 timeline 查询。
+
+6.2 输入
+已有文档：
+
+系统架构设计 v0.1
+API 设计文档 v0.1
+Prompt / LLM 调用设计文档 v0.1
+6.3 Claude Code 任务
+实现 llm_provider.py
+实现 session_end_judge.py
+实现 snapshot_generator.py
+实现 segmentation_pipeline.py
+实现 snapshot_pipeline.py
+在 import 完成后同步触发 segmentation + snapshot
+实现：
+GET /api/repos/{repo_id}
+GET /api/repos/{repo_id}/timeline
+GET /api/snapshots/{snapshot_id}
+6.4 第一版简化策略
+segmentation
+可以先采用：
+
+时间停顿规则
+简单 closing phrase
+再用 LLM 做轻判断
+snapshot
+先只生成：
+
+session_summary
+relationship_state
+persona_state
+shared_memory
+unresolved_state
+world_boundary
+evidence_refs
+memory_chunks / embeddings
+先不做或只做 stub
+
+6.5 验收标准
+导入后自动生成 commits
+每个 commit 自动生成 snapshot
+timeline 接口返回 commit + snapshot 摘要
+snapshot detail 接口返回完整 snapshot
+6.6 给 Claude Code 的指令模板
+text
+ 
+根据《Prompt / LLM 调用设计文档 v0.1》和《API 设计文档 v0.1》，实现 timeline 主线能力。
+
+要求：
+1. 实现 llm_provider.py，支持 chat 和 json_completion
+2. 实现 session_end_judge prompt builder
+3. 实现 snapshot_generator prompt builder
+4. 实现 segmentation_pipeline 和 snapshot_pipeline
+5. 在导入完成后同步生成 commits 和 snapshots
+6. 实现 GET /api/repos/{repo_id}
+7. 实现 GET /api/repos/{repo_id}/timeline
+8. 实现 GET /api/snapshots/{snapshot_id}
+9. memory_chunks 和 embeddings 先可以不做
+7. 阶段 5：branch 核心
+7.1 目标
+实现从 snapshot 创建 branch，并在 branch 中自然聊天。
+
+7.2 输入
+已有文档：
+
+API 设计文档 v0.1
+Prompt / LLM 调用设计文档 v0.1
+7.3 Claude Code 任务
+实现 branch_reply.py
+实现 branch_service.py
+实现 branch_message_service.py
+实现简化版 memory_service.py
+实现 branch_reply_pipeline.py
+实现接口：
+POST /api/branches
+GET /api/branches/{branch_id}
+GET /api/branches/{branch_id}/messages
+POST /api/branches/{branch_id}/messages
+7.4 第一版 memory 策略
+不要一开始做复杂向量检索。
+
+先按以下顺序拼上下文：
+
+base snapshot
+shared_memory
+unresolved_state
+最近 branch 历史消息
+7.5 branch reply 的硬约束
+Claude Code 必须严格实现：
+
+强硬保持当时语气
+禁止安慰用户
+禁止补偿性回应
+禁止未来信息
+不要像心理咨询师
+7.6 本阶段 branch end 可先简化
+可以先用一个简单策略：
+
+对话轮数达到阈值后再调用结束判断
+或先总是返回 ended = false
+但结构上要预留后续接入 branch end judge。
+
+7.7 验收标准
+能从 snapshot 创建 branch
+能在 branch 中发送消息
+能收到 agent 回复
+回复基本符合 snapshot 的 persona 和关系状态
+不出现明显安慰/补偿倾向
+7.8 给 Claude Code 的指令模板
+text
+ 
+根据《Prompt / LLM 调用设计文档 v0.1》和《API 设计文档 v0.1》，实现 branch 核心能力。
+
+要求：
+1. 实现 branch_reply prompt builder
+2. 实现 branch_service、branch_message_service、简化版 memory_service
+3. 实现 branch_reply_pipeline
+4. 实现 POST /api/branches
+5. 实现 GET /api/branches/{branch_id}
+6. 实现 GET /api/branches/{branch_id}/messages
+7. 实现 POST /api/branches/{branch_id}/messages
+8. 第一版 memory 不做向量检索，只使用 base snapshot + shared_memory + unresolved_state + branch 历史消息
+9. 严格执行：保持当时语气、禁止安慰、禁止补偿、禁止未来信息
+10. branch end 先可以简化为始终 ended=false，但代码结构要预留
+8. 阶段 6：diff 闭环
+8.1 目标
+实现 branch 结束判断和 diff report 生成。
+
+8.2 输入
+已有文档：
+
+Prompt / LLM 调用设计文档 v0.1
+API 设计文档 v0.1
+8.3 Claude Code 任务
+实现 branch_end_judge.py
+实现 diff_analyzer.py
+实现 branch_end_service.py
+实现 diff_service.py
+实现 diff_pipeline.py
+在 branch reply pipeline 中接入结束判断
+实现：
+GET /api/diff-reports/{report_id}
+8.4 第一版简化策略
+branch end
+可以先采用：
+
+至少 3~6 轮消息后才判断
+结合简单规则 + LLM
+diff
+先只输出：
+
+report_summary
+trajectory_diff
+key_divergence_points
+communication_biases
+repair_suggestions
+8.5 验收标准
+branch 达到结束条件后能标记 ended
+自动生成 diff_report
+diff_report 接口可返回结构化结果
+8.6 给 Claude Code 的指令模板
+text
+ 
+根据《Prompt / LLM 调用设计文档 v0.1》和《API 设计文档 v0.1》，实现 diff 闭环。
+
+要求：
+1. 实现 branch_end_judge prompt builder
+2. 实现 diff_analyzer prompt builder
+3. 实现 branch_end_service 和 diff_service
+4. 实现 diff_pipeline
+5. 在 branch_reply_pipeline 中接入 branch 结束判断
+6. branch 结束后自动生成 diff_report
+7. 实现 GET /api/diff-reports/{report_id}
+8. 第一版 branch end 可以采用简化策略，但必须保留 reason_type、summary、confidence
+9. 阶段 7：稳定性与打磨
+9.1 目标
+提升系统稳定性、可解释性和可调试性。
+
+9.2 Claude Code 任务
+补充异常处理
+补充统一错误响应
+补充日志
+增加 JSON 输出校验
+增加 prompt 输出修复逻辑
+增加轻量测试
+优化 branch reply 的人格一致性
+可选：补 memory_chunks / embeddings stub
+9.3 优先优化点
+优先级高
+JSON 输出稳定性
+branch reply 不漂移
+not found / validation error 处理
+import 失败可读错误信息
+优先级中
+日志细化
+prompt builder 重构
+schema 更严格
+优先级低
+embedding 检索
+向量索引
+高级缓存
+9.4 验收标准
+常见错误都有统一返回
+LLM JSON 输出失败能被正确处理
+branch reply 稳定性提升
+代码结构没有明显耦合失控
+10. 推荐实际执行顺序
+如果你要一条一条喂 Claude Code，我建议顺序如下：
+
+Step 1
+工程骨架
+
+Step 2
+ORM + Alembic
+
+Step 3
+导入接口 + parser + raw_messages
+
+Step 4
+repo 列表 / repo 详情
+
+Step 5
+llm_provider + session_end_judge + snapshot_generator
+
+Step 6
+segmentation_pipeline + snapshot_pipeline
+
+Step 7
+timeline + snapshot detail 接口
+
+Step 8
+branch 创建 + branch 查询
+
+Step 9
+branch reply prompt + branch_reply_pipeline
+
+Step 10
+branch messages 接口
+
+Step 11
+branch end judge + diff analyzer
+
+Step 12
+diff_report 接口
+
+Step 13
+错误处理、日志、测试
+
+11. 每阶段完成后你应该检查什么
+阶段 1 检查
+服务能不能启动
+health 能不能通
+阶段 2 检查
+migration 能不能跑
+表是否都创建了
+阶段 3 检查
+导入文件后 repo 和 raw_messages 是否入库
+阶段 4 检查
+commit 和 snapshot 是否生成
+timeline 是否能返回
+阶段 5 检查
+branch 是否能创建
+branch 回复是否像那个时间点的人
+阶段 6 检查
+branch 是否能结束
+diff 是否能生成
+阶段 7 检查
+错误是否可读
+JSON 是否稳定
+日志是否够排查问题
+12. Claude Code 使用策略建议
+12.1 一次只给一个阶段
+不要一口气让 Claude Code 写完整个系统。
+
+最好的方式是：
+
+一次一个阶段
+每阶段完成后你运行验证
+再进入下一个阶段
+12.2 每次指令都附带约束
+例如：
+
+不要引入额外框架
+不要改动已有目录结构
+不要把业务逻辑写进 router
+保持和文档一致
+12.3 每次要求它输出变更摘要
+让 Claude Code 每次完成后说明：
+
+新增了哪些文件
+实现了哪些接口
+哪些地方是 stub
+如何本地运行验证
+13. 一版最小开发闭环定义
+如果你想尽快验证产品成立，最小闭环是：
+
+导入一个测试聊天文件
+自动生成 3~5 个 commit / snapshot
+timeline 页面能看到这些 snapshot
+从某个 snapshot 创建 branch
+branch 中发 3~5 轮消息
+branch 结束
+生成一份 diff report
+只要这个闭环跑通，产品就已经成立了。
+
+14. 下一份最适合继续写的文档
+在开发任务拆解之后，最适合继续写的是：
+
+Claude Code 执行指令模板文档 v0.1
+因为你现在已经有完整文档体系了，接下来最实用的是：
+
+每个阶段怎么给 Claude Code 下指令
+每条指令怎么写约束
+怎么要求它不要乱改结构
+怎么要求它输出可验证结果
+这会让你真正开始开发时效率最高。
+
+所以下一份建议就是：
+
+Claude Code 执行指令模板文档 v0.1
+04-20 20:40:47
+下一份
+04-20 20:40:55 耗时：99.65s 模型：openai/gpt-5.4 ...
+Task Completed
+以下是可直接保存并在实际开发中反复复用的：
+
+Claude Code 执行指令模板文档 v0.1
+目标：
+
+给你一套稳定的 Claude Code 使用方法
+让 Claude Code 按你的架构和文档写代码，而不是自由发挥
+降低它乱改结构、过度设计、引入无关依赖的概率
+提高每一轮代码生成的可控性、可验证性和可迭代性
+1. 使用总原则
+1.1 一次只做一个阶段
+不要一次让 Claude Code：
+
+搭工程
+建数据库
+写 API
+写 prompt
+写 branch
+写 diff
+全部一起做。
+
+正确方式是：
+
+一次只给一个明确阶段，一个明确目标。
+
+1.2 每次都给“文档依据”
+Claude Code 最容易偏航的原因之一，是它不知道什么是你已经定死的规则。
+
+所以每次都要明确告诉它：
+
+依据哪份文档实现
+不允许偏离哪些规则
+哪些地方可以 stub
+哪些地方必须完整实现
+1.3 每次都要求“最小改动”
+要明确要求：
+
+不要顺手重构无关模块
+不要改目录结构
+不要引入新框架
+不要把未要求的功能一起实现
+1.4 每次都要求“可验证结果”
+Claude Code 每次完成后，必须输出：
+
+改了哪些文件
+实现了什么
+哪些是 stub
+如何本地验证
+如果有未完成项，明确列出
+1.5 先跑通，再优化
+如果 Claude Code想顺手做这些事，要制止：
+
+复杂抽象
+提前拆过多层
+引入消息队列
+引入缓存
+提前做多用户
+提前做异步任务系统
+MVP 阶段一律压住。
+
+2. 指令模板的标准结构
+每次给 Claude Code 的指令，建议都用这个结构：
+
+text
+ 
+任务目标：
+...
+
+文档依据：
+- ...
+- ...
+
+实现范围：
+1. ...
+2. ...
+3. ...
+
+明确约束：
+1. ...
+2. ...
+3. ...
+
+输出要求：
+1. ...
+2. ...
+3. ...
+
+验证要求：
+1. ...
+2. ...
+3. ...
+这个结构非常重要。
+
+3. 通用总模板
+这是你最常用的通用模板。
+
+text
+ 
+任务目标：
+实现 [某个具体阶段/模块]，只完成本次要求的范围。
+
+文档依据：
+- [文档名 1]
+- [文档名 2]
+- [文档名 3]
+
+实现范围：
+1. ...
+2. ...
+3. ...
+
+明确约束：
+1. 严格遵守现有目录结构，不要自行重构项目。
+2. 不要引入未要求的新框架或基础设施。
+3. 不要实现本次范围之外的功能。
+4. router 中不要写复杂业务逻辑。
+5. prompt 必须放在 prompts/ 下，不要写死在 service 或 router 中。
+6. 所有接口返回结构必须符合 API 文档。
+7. 如果某些模块本阶段只需要 stub，请明确用最小可运行 stub 实现。
+
+输出要求：
+1. 列出新增/修改的文件。
+2. 简述每个文件的作用。
+3. 说明本次实现了哪些功能。
+4. 说明哪些地方是 stub。
+5. 给出本地运行和验证步骤。
+
+验证要求：
+1. 代码应能通过基本运行验证。
+2. 如果涉及接口，请说明如何调用测试。
+3. 如果涉及数据库，请说明如何迁移和检查结果。
+4. 阶段型指令模板
+下面是按开发阶段可直接复制用的模板。
+
+4.1 阶段 1：工程骨架模板
+text
+ 
+任务目标：
+初始化 backend 工程骨架，确保 FastAPI 服务可启动，并提供基础 health 接口。
+
+文档依据：
+- FastAPI 后端骨架设计文档 v0.1
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 创建文档中定义的 backend 目录结构。
+2. 创建 app/main.py、app/core/config.py、app/db/base.py、app/db/session.py。
+3. 创建 api/routers/health.py 并实现 GET /health。
+4. 创建空的 routers/services/pipelines/prompts/schemas/models 文件骨架。
+
+明确约束：
+1. 不要实现数据库模型。
+2. 不要实现业务逻辑。
+3. 不要引入额外框架。
+4. 只做最小可运行骨架。
+5. 保持目录结构与文档一致。
+
+输出要求：
+1. 列出新增文件。
+2. 说明每个文件作用。
+3. 给出启动命令。
+4. 给出 health 接口验证方式。
+
+验证要求：
+1. uvicorn app.main:app --reload 能启动。
+2. GET /health 返回 {"data":{"status":"ok"}}。
+4.2 阶段 2：数据库与 ORM 模板
+text
+ 
+任务目标：
+实现 SQLAlchemy ORM 模型和 Alembic 初始化，确保数据库迁移成功。
+
+文档依据：
+- 数据库设计 v0.1
+- SQLAlchemy 模型草稿 + Alembic 初始化方案
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 创建文档中的 ORM 模型文件。
+2. 配置 SQLAlchemy Base 和 Session。
+3. 配置 Alembic。
+4. 生成初始 migration。
+5. 支持 PostgreSQL + pgvector。
+6. 确保 alembic upgrade head 成功。
+
+明确约束：
+1. 不要实现业务 service。
+2. 不要实现 API。
+3. 不要修改既定表结构语义。
+4. JSONB 字段保持文档定义。
+5. 枚举先用 TEXT，不要擅自改成 enum type。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明模型与 migration 情况。
+3. 给出数据库初始化步骤。
+4. 给出迁移命令。
+
+验证要求：
+1. alembic upgrade head 成功。
+2. PostgreSQL 中核心表全部创建成功。
+4.3 阶段 3：导入链路模板
+text
+ 
+任务目标：
+实现聊天记录导入链路，支持上传文件、创建 repo、写入 raw_messages。
+
+文档依据：
+- API 设计文档 v0.1
+- FastAPI 后端骨架设计文档 v0.1
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 实现 POST /api/imports。
+2. 实现本地文件保存。
+3. 创建 repo 和 upload_file 记录。
+4. 实现最小 parser，只支持固定文本格式。
+5. 将解析后的消息标准化并写入 raw_messages。
+6. 返回导入结果。
+
+明确约束：
+1. 第一版 parser 只支持一种简单文本格式。
+2. 不要实现 commit/snapshot 生成。
+3. 不要提前做 branch/diff。
+4. router 中不要写解析逻辑，解析逻辑放 service/pipeline。
+5. 文件保存路径按文档约定。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明 parser 支持的输入格式。
+3. 给出导入接口调用示例。
+4. 说明导入后数据库中会写入哪些表。
+
+验证要求：
+1. 能上传测试文件。
+2. repo、upload_file、raw_messages 写入成功。
+3. GET /api/repos 能看到新 repo。
+4.4 阶段 4：timeline 主线模板
+text
+ 
+任务目标：
+实现 commit 切分、snapshot 生成和 timeline 查询。
+
+文档依据：
+- 系统架构设计 v0.1
+- API 设计文档 v0.1
+- Prompt / LLM 调用设计文档 v0.1
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 实现 llm_provider.py 的基础版。
+2. 实现 session_end_judge prompt builder。
+3. 实现 snapshot_generator prompt builder。
+4. 实现 segmentation_pipeline。
+5. 实现 snapshot_pipeline。
+6. 在导入完成后同步生成 commits 和 snapshots。
+7. 实现 GET /api/repos/{repo_id}
+8. 实现 GET /api/repos/{repo_id}/timeline
+9. 实现 GET /api/snapshots/{snapshot_id}
+
+明确约束：
+1. memory_chunks 和 embeddings 可以先不实现或只做 stub。
+2. segmentation 先采用规则 + LLM 的简化策略。
+3. snapshot 输出必须做 JSON 校验。
+4. 不要把 prompt 写进 service。
+5. timeline 接口返回摘要，不返回完整 snapshot 内容。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明 segmentation 和 snapshot 的实现方式。
+3. 说明 timeline 接口返回结构。
+4. 标注哪些模块是 stub。
+
+验证要求：
+1. 导入后能自动生成 commits。
+2. 每个 commit 能生成 snapshot。
+3. timeline 接口返回可用数据。
+4. snapshot detail 接口返回完整 snapshot。
+4.5 阶段 5：branch 核心模板
+text
+ 
+任务目标：
+实现从 snapshot 创建 branch，并在 branch 中进行自然聊天。
+
+文档依据：
+- API 设计文档 v0.1
+- Prompt / LLM 调用设计文档 v0.1
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 实现 branch_reply prompt builder。
+2. 实现 branch_service。
+3. 实现 branch_message_service。
+4. 实现简化版 memory_service。
+5. 实现 branch_reply_pipeline。
+6. 实现 POST /api/branches。
+7. 实现 GET /api/branches/{branch_id}。
+8. 实现 GET /api/branches/{branch_id}/messages。
+9. 实现 POST /api/branches/{branch_id}/messages。
+
+明确约束：
+1. 严格执行 branch 回复规则：保持当时语气、禁止安慰、禁止补偿、禁止未来信息。
+2. 第一版 memory 不做向量检索。
+3. 只使用 base snapshot + shared_memory + unresolved_state + branch 历史消息。
+4. 不要引入复杂 agent 框架。
+5. branch end 可以先简化，但结构要预留。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明 branch prompt 如何保证人格一致性。
+3. 说明 memory 上下文如何拼装。
+4. 标注 branch end 当前是否为简化实现。
+
+验证要求：
+1. 能从 snapshot 创建 branch。
+2. 能发送 branch 消息并收到 agent 回复。
+3. 回复不应明显出现安慰/补偿倾向。
+4.6 阶段 6：diff 闭环模板
+text
+ 
+任务目标：
+实现 branch 结束判断和 diff_report 生成闭环。
+
+文档依据：
+- API 设计文档 v0.1
+- Prompt / LLM 调用设计文档 v0.1
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 实现 branch_end_judge prompt builder。
+2. 实现 diff_analyzer prompt builder。
+3. 实现 branch_end_service。
+4. 实现 diff_service。
+5. 实现 diff_pipeline。
+6. 在 branch_reply_pipeline 中接入结束判断。
+7. 实现 GET /api/diff-reports/{report_id}。
+
+明确约束：
+1. branch end 第一版可以采用简化策略，但必须保留 ended、reason_type、summary。
+2. diff 输出必须是结构化 JSON。
+3. 不要做绝对化心理诊断。
+4. communication_biases 使用“沟通偏差”表述，不要写成“用户犯错”。
+5. 不要改动 branch 核心接口结构。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明 branch 结束判断逻辑。
+3. 说明 diff report 的生成流程。
+4. 给出 diff 接口示例。
+
+验证要求：
+1. branch 达到条件后能结束。
+2. 能自动生成 diff_report。
+3. GET /api/diff-reports/{report_id} 可返回结果。
+5. 单模块修复模板
+当你不是要它做一个阶段，而是修一个具体问题时，用这个模板。
+
+text
+ 
+任务目标：
+修复 [具体问题]，只修改与该问题直接相关的代码。
+
+问题描述：
+- ...
+- ...
+- ...
+
+文档依据：
+- [相关文档]
+
+明确约束：
+1. 不要重构无关模块。
+2. 不要修改 API 返回结构。
+3. 不要引入新依赖。
+4. 保持现有目录结构不变。
+5. 如果需要最小补丁，优先最小补丁。
+
+输出要求：
+1. 说明问题根因。
+2. 列出修改文件。
+3. 说明修复方案。
+4. 给出验证步骤。
+
+验证要求：
+1. 修复后 [某行为] 正常。
+2. 不影响现有 [某功能]。
+6. Prompt 模块实现模板
+当你要它专门写 prompt 层时，用这个模板。
+
+text
+ 
+任务目标：
+实现 [某个 prompt builder]，并接入对应 service/pipeline 所需的最小调用逻辑。
+
+文档依据：
+- Prompt / LLM 调用设计文档 v0.1
+
+实现范围：
+1. 创建/完善 prompts/[xxx].py
+2. 提供 build_[xxx]_prompt 函数
+3. 按文档定义输入上下文
+4. 按文档定义输出格式
+5. 如涉及 JSON 输出，加入 schema 校验
+
+明确约束：
+1. 不要在 prompt 文件中写 API 调用逻辑。
+2. 不要在 service 中硬编码长 prompt。
+3. 严格遵守文档中的系统约束。
+4. branch reply prompt 必须包含禁止安慰/补偿/未来信息的规则。
+5. 保持函数签名清晰简单。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明 prompt 输入输出。
+3. 说明如何在 service/pipeline 中调用。
+4. 如果有 schema，说明校验方式。
+
+验证要求：
+1. prompt builder 能生成 messages 列表。
+2. JSON 型任务输出可被校验。
+7. API 实现模板
+当你只想让它实现某几个接口时，用这个模板。
+
+text
+ 
+任务目标：
+实现以下 API 接口，并保证返回结构符合 API 文档。
+
+文档依据：
+- API 设计文档 v0.1
+- FastAPI 后端骨架设计文档 v0.1
+
+实现范围：
+1. [接口 1]
+2. [接口 2]
+3. [接口 3]
+
+明确约束：
+1. 严格遵守文档中的请求/响应结构。
+2. 不要直接返回 ORM 对象。
+3. 使用 Pydantic schema。
+4. router 中不要写复杂业务逻辑。
+5. 统一错误响应格式。
+
+输出要求：
+1. 列出新增/修改文件。
+2. 说明每个接口的实现方式。
+3. 说明依赖了哪些 service。
+4. 给出 curl 或 httpie 调用示例。
+
+验证要求：
+1. 每个接口都能返回符合文档的结构。
+2. not_found / validation_error 能正确返回。
+8. ORM / Alembic 实现模板
+text
+ 
+任务目标：
+实现/调整 ORM 模型与 Alembic 迁移，确保数据库结构符合文档。
+
+文档依据：
+- 数据库设计 v0.1
+- SQLAlchemy 模型草稿 + Alembic 初始化方案
+
+实现范围：
+1. [模型/迁移范围]
+
+明确约束：
+1. 不要改动未要求的表结构语义。
+2. JSONB 字段保持 JSONB。
+3. UUID 主键保持不变。
+4. 不要擅自引入复杂约束或触发器。
+5. migration 要可重复执行和回滚。
+
+输出要求：
+1. 列出修改文件。
+2. 说明表结构变化。
+3. 给出 migration 命令。
+4. 说明是否需要手动执行 CREATE EXTENSION vector。
+
+验证要求：
+1. alembic upgrade head 成功。
+2. 表结构与文档一致。
+9. 你每次都应该附带的“硬约束短句”
+这些短句非常有用，建议经常复制到指令里。
+
+9.1 结构约束
+严格遵守当前目录结构，不要自行重构项目。
+不要改动未要求的模块。
+不要引入额外框架或基础设施。
+9.2 路由约束
+router 中不要写复杂业务逻辑。
+不要直接返回 ORM 对象。
+所有接口返回结构必须符合 API 文档。
+9.3 Prompt 约束
+prompt 必须放在 prompts/ 目录中。
+不要在 service 中硬编码长 prompt。
+branch reply 必须严格执行：保持当时语气、禁止安慰、禁止补偿、禁止未来信息。
+9.4 MVP 约束
+只实现最小可运行版本，不要提前做优化。
+先同步实现，不要引入异步任务系统。
+可以 stub 的地方请明确标注 stub。
+10. 你每次都应该要求它输出的内容
+建议固定要求 Claude Code 在每次完成后输出：
+
+text
+ 
+1. 本次新增/修改了哪些文件
+2. 每个文件做了什么
+3. 本次实现了哪些功能
+4. 哪些地方仍是 stub
+5. 如何本地运行
+6. 如何验证
+7. 已知限制
+这会极大减少你自己读代码的成本。
+
+11. 什么时候要打断 Claude Code
+如果它出现以下行为，你应该立刻打断并要求重做：
+
+11.1 过度设计
+例如：
+
+引入 Celery / Redis
+引入复杂事件总线
+引入多层 DI 框架
+引入 LangChain 重框架
+11.2 乱改结构
+例如：
+
+重命名大量目录
+合并你已经拆好的模块
+把 prompt 写回 service
+把业务逻辑写进 router
+11.3 超范围实现
+例如：
+
+你让它写 timeline，它顺手把 branch/diff 全写了
+你让它修 bug，它顺手大重构
+11.4 偏离产品规则
+例如：
+
+branch reply 写成安慰型 AI
+忽略 world boundary
+把 diff 写成情感鸡汤
+12. 推荐实际使用节奏
+你的实际流程建议是：
+
+第一步
+把当前阶段文档发给 Claude Code
+
+第二步
+附上对应模板指令
+
+第三步
+让它只实现这一阶段
+
+第四步
+你本地运行验证
+
+第五步
+如果通过，再进入下一阶段
+
+不要连续 5 个阶段一起做。
+
+13. 你现在最适合先发给 Claude Code 的第一条真实指令
+如果你准备正式开工，第一条建议就是：
+
+text
+ 
+任务目标：
+初始化 backend 工程骨架，确保 FastAPI 服务可启动，并提供基础 health 接口。
+
+文档依据：
+- FastAPI 后端骨架设计文档 v0.1
+- 开发任务拆解文档 v0.1
+
+实现范围：
+1. 创建文档中定义的 backend 目录结构。
+2. 创建 app/main.py、app/core/config.py、app/db/base.py、app/db/session.py。
+3. 创建 api/routers/health.py 并实现 GET /health。
+4. 创建空的 routers/services/pipelines/prompts/schemas/models 文件骨架。
+
+明确约束：
+1. 不要实现数据库模型。
+2. 不要实现业务逻辑。
+3. 不要引入额外框架。
+4. 只做最小可运行骨架。
+5. 保持目录结构与文档一致。
+
+输出要求：
+1. 列出新增文件。
+2. 说明每个文件作用。
+3. 给出启动命令。
+4. 给出 health 接口验证方式。
+
+验证要求：
+1. uvicorn app.main:app --reload 能启动。
+2. GET /health 返回 {"data":{"status":"ok"}}。
+这条是最好的起点。

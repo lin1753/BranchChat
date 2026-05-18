@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive Preview</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page interactive-page" id="interactivePage">
+      <div class="top-summary">
+        <div class="name">徐锦龙</div>
+        <div class="sub">徐锦龙聊天记录</div>
+        <div class="stats">8 条消息　5 个会话　3 个分支</div>
+      </div>
+
+      <div class="preview-toolbar">
+        <button id="resetBtn">重置到 Main Only</button>
+        <button id="openBranchBtn">打开 Branch</button>
+      </div>
+
+      <div class="timeline-stage timeline-stage-animated" id="timelineStage">
+        <div class="timeline-fixed-line"></div>
+        <div class="timeline-viewport js-wheel-scroll" id="timelineViewport">
+          <div class="timeline-nodes-track">
+            <div class="timeline-node history-node" id="historyNode1" style="left: 120px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.4.1</div><div class="node-title">初次见面寒暄</div></div></div>
+            <div class="timeline-node history-node" id="historyNode2" style="left: 320px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.4.2</div><div class="node-title">继续建立熟悉感</div></div></div>
+            <div class="timeline-node history-node" id="historyNode3" style="left: 540px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.4.8</div><div class="node-title">轻松话题试探</div></div></div>
+            <div class="timeline-node history-node" id="historyNode4" style="left: 780px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.4.15</div><div class="node-title">生活日常交换</div></div></div>
+            <div class="timeline-node history-node" id="historyNode5" style="left: 1020px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.4.20</div><div class="node-title">深夜聊工作压力</div></div></div>
+            <div class="timeline-node selected clickable-node anchor-node" id="selectedNode" style="left: 1320px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.5.1</div><div class="node-title">点击这里开启 Branch</div></div></div>
+            <div class="timeline-node future-node" id="futureNode1" style="left: 1640px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.5.5</div><div class="node-title">兴趣话题延伸</div></div></div>
+            <div class="timeline-node future-node" id="futureNode2" style="left: 1900px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.5.12</div><div class="node-title">未来话题试探</div></div></div>
+            <div class="timeline-node future-node" id="futureNode3" style="left: 2180px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.5.20</div><div class="node-title">关系推进观察</div></div></div>
+            <div class="timeline-node future-node" id="futureNode4" style="left: 2460px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.5.28</div><div class="node-title">未来安排延展</div></div></div>
+            <div class="timeline-node future-node" id="futureNode5" style="left: 2740px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.6.3</div><div class="node-title">关系边界试探</div></div></div>
+            <div class="timeline-node future-node" id="futureNode6" style="left: 3020px;"><div class="timeline-core"></div><div class="timeline-label"><div class="node-date">2026.6.10</div><div class="node-title">长期可能性观察</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="branch-cross-meta branch-cross-meta-animated">
+        <div class="branch-cross-date">2026.5.1</div>
+      </div>
+
+      <div class="branch-stage branch-stage-animated" id="branchStage">
+        <div class="branch-fixed-line"></div>
+
+        <div class="branch-viewport js-branch-wheel-scroll" id="branchViewport">
+          <div class="branch-nodes-track" id="branchNodesTrack">
+            <div class="branch-topic" data-topic="top-1" style="top: 40px;">
+              <button class="branch-node branch-node-clickable"></button>
+              <div class="branch-topic-time">清晨</div>
+            </div>
+
+            <div class="branch-topic" data-topic="top-2" style="top: 150px;">
+              <button class="branch-node branch-node-clickable"></button>
+              <div class="branch-topic-time">更早</div>
+            </div>
+
+            <div class="branch-topic" data-topic="0" style="top: 340px;">
+              <button class="branch-node branch-node-clickable" data-topic="0"></button>
+              <div class="branch-topic-time">上午 9:00</div>
+            </div>
+
+            <div class="branch-topic" data-topic="1" style="top: 520px;">
+              <button class="branch-node branch-node-clickable" data-topic="1"></button>
+              <div class="branch-topic-time">中午 12:00</div>
+            </div>
+
+            <div class="branch-topic" data-topic="2" style="top: 700px;">
+              <button class="branch-node branch-node-clickable" data-topic="2"></button>
+              <div class="branch-topic-time">下午 1:00</div>
+            </div>
+
+            <div class="branch-topic" data-topic="3" style="top: 900px;">
+              <button class="branch-node branch-node-clickable" data-topic="3"></button>
+              <div class="branch-topic-time">下午 3:30</div>
+            </div>
+
+            <div class="branch-topic" data-topic="4" style="top: 1100px;">
+              <button class="branch-node branch-node-clickable" data-topic="4"></button>
+              <div class="branch-topic-time">晚上 7:20</div>
+            </div>
+
+            <div class="branch-topic" data-topic="5" style="top: 1300px;">
+              <button class="branch-node branch-node-clickable" data-topic="5"></button>
+              <div class="branch-topic-time">晚上 10:10</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch-chat-fixed">
+          <div class="branch-placeholder visible" id="branchPlaceholder">
+            点击 branch 线上的 topic 点，查看该 topic 的聊天记录并继续进行平行时空对话。<br />
+            摘要始终只显示在 chat 区域上方。
+          </div>
+
+          <div class="topic-summary-inline" id="topicSummary"></div>
+
+          <div class="chat-panel" id="chatPanel">
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-composer">
+              <input id="chatInput" placeholder="继续这条平行时空对话..." />
+              <button id="sendBtn">发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">交互预览：branch 线旁只保留时间，摘要只在 chat 上方</div>
+    </div>
+
+    <script src="./timeline-scroll.js"></script>
+    <script>
+      const page = document.getElementById("interactivePage");
+      const openBranchBtn = document.getElementById("openBranchBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const selectedNode = document.getElementById("selectedNode");
+      const timelineViewport = document.getElementById("timelineViewport");
+      const branchViewport = document.getElementById("branchViewport");
+      const branchStage = document.getElementById("branchStage");
+
+      const historyNodes = [
+        document.getElementById("historyNode1"),
+        document.getElementById("historyNode2"),
+        document.getElementById("historyNode3"),
+        document.getElementById("historyNode4"),
+        document.getElementById("historyNode5")
+      ];
+
+      const futureNodes = [
+        document.getElementById("futureNode1"),
+        document.getElementById("futureNode2"),
+        document.getElementById("futureNode3"),
+        document.getElementById("futureNode4"),
+        document.getElementById("futureNode5"),
+        document.getElementById("futureNode6")
+      ];
+
+      const branchTopicButtons = Array.from(document.querySelectorAll('.branch-node-clickable[data-topic]'));
+      const branchTopics = Array.from(document.querySelectorAll('.branch-topic'));
+      const branchPlaceholder = document.getElementById("branchPlaceholder");
+      const topicSummary = document.getElementById("topicSummary");
+      const chatPanel = document.getElementById("chatPanel");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      let currentTopicIndex = null;
+
+      const topicData = [
+        {
+          summary: "这段对话集中在换城市的初步动机、工作疲惫感以及对环境变化的期待，情绪表达更直接，也出现了对未来生活方式的模糊设想。",
+          messages: [
+            { role: "friend", text: "也没想太清楚，就是觉得现在这份工作有点累了，想换个环境试试。" },
+            { role: "user", text: "那你比较想去哪个城市？" },
+            { role: "friend", text: "杭州吧，那边互联网公司多，机会也多一些。不过成都也挺好的，生活节奏慢。" }
+          ]
+        },
+        {
+          summary: "这里开始从去哪座城市深入到为什么想去，价值排序从机会导向逐渐转向节奏与稳定，关系中的信任感明显增强。",
+          messages: [
+            { role: "user", text: "你更在意工作机会，还是生活节奏？" },
+            { role: "friend", text: "以前会更在意机会，现在反而觉得节奏和情绪稳定也很重要。" },
+            { role: "user", text: "那你是不是已经开始不只是想换工作，而是想换一种生活方式？" },
+            { role: "friend", text: "对，我最近越来越像是在想这个问题。" }
+          ]
+        },
+        {
+          summary: "这一段更像是对长期关系和未来安排的试探，话题已经不只是工作选择，而是把彼此放进更长的时间尺度里观察。",
+          messages: [
+            { role: "friend", text: "有时候会想，如果真的换了城市，很多关系是不是也会跟着重新排列。" },
+            { role: "user", text: "那你会希望有些关系被保留下来吗？" },
+            { role: "friend", text: "会吧，至少会希望有些人不是只停留在现在这个阶段。" }
+          ]
+        },
+        {
+          summary: "这一段开始出现更明确的未来假设，讨论已经从抽象情绪转向具体生活安排，彼此都在试探对长期变化的接受度。",
+          messages: [
+            { role: "user", text: "如果真的换城市，你会希望多久稳定下来？" },
+            { role: "friend", text: "可能半年到一年吧，我不想一直漂着。" },
+            { role: "user", text: "那你其实已经在想长期落点了。" }
+          ]
+        },
+        {
+          summary: "这里的情绪更柔和，开始出现对陪伴感和关系延续的想象，不再只是现实选择，而是把谁会留下来带进了讨论。",
+          messages: [
+            { role: "friend", text: "有时候会想，换了环境之后，谁还会继续留在生活里。" },
+            { role: "user", text: "你会在意这个问题，说明那些人对你已经不只是普通关系了。" },
+            { role: "friend", text: "嗯，可能是吧。" }
+          ]
+        },
+        {
+          summary: "夜间这段对话更像收束，双方没有给出结论，但已经把工作、城市、生活方式和关系未来串成了一条连续的思考线。",
+          messages: [
+            { role: "user", text: "感觉你现在不是在做一个决定，而是在慢慢确认自己想成为什么样的人。" },
+            { role: "friend", text: "你这样说，好像确实更接近我现在的状态。" },
+            { role: "friend", text: "所以我才觉得这件事不能太急。" }
+          ]
+        }
+      ];
+
+      function renderMessages(index) {
+        chatMessages.innerHTML = "";
+        topicData[index].messages.forEach((msg) => {
+          const div = document.createElement("div");
+          div.className = `chat-message ${msg.role}`;
+          div.textContent = msg.text;
+          chatMessages.appendChild(div);
+        });
+      }
+
+      function activateTopic(index) {
+        currentTopicIndex = index;
+
+        branchTopicButtons.forEach((btn, i) => btn.classList.toggle("active", i === index));
+        branchTopics.forEach((topic) => topic.classList.remove("selected"));
+
+        const activeTopic = branchTopics.find((topic) => topic.dataset.topic === String(index));
+        if (activeTopic) activeTopic.classList.add("selected");
+
+        branchPlaceholder.classList.remove("visible");
+        topicSummary.classList.add("visible");
+        chatPanel.classList.add("visible");
+
+        topicSummary.textContent = topicData[index].summary;
+        renderMessages(index);
+      }
+
+      function updateBranchTopicStates() {
+        const stageRect = branchStage.getBoundingClientRect();
+        const crossY = 180;
+
+        branchTopics.forEach((topic) => {
+          const node = topic.querySelector(".branch-node");
+          if (!node) return;
+
+          const topicRect = topic.getBoundingClientRect();
+          const nodeCenterY = topicRect.top - stageRect.top + 22;
+
+          if (nodeCenterY < crossY) {
+            topic.classList.add("is-above-cross");
+            topic.classList.remove("is-below-cross");
+          } else {
+            topic.classList.add("is-below-cross");
+            topic.classList.remove("is-above-cross");
+          }
+        });
+      }
+
+      function openBranch() {
+        page.classList.add("branch-open-mode");
+
+        historyNodes.forEach((node) => node.classList.add("hidden-history"));
+        selectedNode.style.left = "260px";
+        futureNodes[0].style.left = "620px";
+        futureNodes[1].style.left = "980px";
+        futureNodes[2].style.left = "1320px";
+        futureNodes[3].style.left = "1660px";
+        futureNodes[4].style.left = "1980px";
+        futureNodes[5].style.left = "2300px";
+
+        timelineViewport.scrollTo({ left: 0, behavior: "smooth" });
+        branchViewport.scrollTo({ top: 220, behavior: "smooth" });
+
+        branchPlaceholder.classList.add("visible");
+        topicSummary.classList.remove("visible");
+        chatPanel.classList.remove("visible");
+        topicSummary.textContent = "";
+        currentTopicIndex = null;
+        branchTopicButtons.forEach((btn) => btn.classList.remove("active"));
+        branchTopics.forEach((topic) => topic.classList.remove("selected"));
+
+        setTimeout(updateBranchTopicStates, 50);
+        setTimeout(updateBranchTopicStates, 300);
+        setTimeout(updateBranchTopicStates, 700);
+      }
+
+      function resetMain() {
+        page.classList.remove("branch-open-mode");
+
+        historyNodes.forEach((node) => node.classList.remove("hidden-history"));
+        selectedNode.style.left = "1320px";
+        futureNodes[0].style.left = "1640px";
+        futureNodes[1].style.left = "1900px";
+        futureNodes[2].style.left = "2180px";
+        futureNodes[3].style.left = "2460px";
+        futureNodes[4].style.left = "2740px";
+        futureNodes[5].style.left = "3020px";
+
+        timelineViewport.scrollTo({ left: 980, behavior: "smooth" });
+      }
+
+      branchTopicButtons.forEach((btn, index) => {
+        btn.addEventListener("click", () => activateTopic(index));
+      });
+
+      branchViewport.addEventListener("scroll", updateBranchTopicStates);
+      window.addEventListener("resize", updateBranchTopicStates);
+
+      sendBtn.addEventListener("click", () => {
+        const value = chatInput.value.trim();
+        if (!value || currentTopicIndex === null) return;
+
+        const div = document.createElement("div");
+        div.className = "chat-message user";
+        div.textContent = value;
+        chatMessages.appendChild(div);
+        chatInput.value = "";
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      });
+
+      openBranchBtn.addEventListener("click", openBranch);
+      resetBtn.addEventListener("click", resetMain);
+      selectedNode.addEventListener("click", openBranch);
+
+      window.addEventListener("load", () => {
+        timelineViewport.scrollLeft = 980;
+        updateBranchTopicStates();
+      });
+    </script>
+  </body>
+</html>

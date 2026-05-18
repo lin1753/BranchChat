@@ -1,0 +1,875 @@
+系统架构设计 v0.1
+0. 架构目标
+核心目标
+构建一个本地运行的 Web 系统，支持：
+
+导入单个好友的历史聊天记录
+自动切分 session / commit
+生成 snapshot
+浏览 timeline
+从任意 snapshot 创建 branch
+在 branch 中自然聊天
+在 branch 结束后生成 diff 报告
+非目标
+第一版不做：
+
+云端部署
+多用户协作
+实时社交平台接入
+复杂权限系统
+多模态深度理解
+自动生成多种 branch 策略
+高并发优化
+1. 总体架构
+采用前后端分离 + 本地数据库 + 本地文件存储 + 外部 LLM API 的结构。
+
+1.1 技术栈
+前端：Next.js + React + Tailwind
+后端：Python + FastAPI
+数据库：PostgreSQL + pgvector
+文件存储：本地文件系统
+模型调用：NVIDIA 免费 API / newapi 中转
+推理方式：自建 pipeline
+任务执行：第一版可同步执行，后续可加后台任务队列
+1.2 总体模块图
+text
+ 
+[Next.js Frontend]
+    |
+    | HTTP / JSON
+    v
+[FastAPI Backend]
+    |
+    |-- Import Pipeline
+    |-- Session Segmentation Pipeline
+    |-- Snapshot Generation Pipeline
+    |-- Memory Retrieval Service
+    |-- Branch Chat Service
+    |-- Diff Analysis Service
+    |
+    |-- PostgreSQL + pgvector
+    |-- Local File Storage
+    |-- LLM Provider Adapter
+2. 模块划分
+系统拆成 7 个核心模块。
+
+2.1 聊天记录导入模块 Import Module
+职责
+接收用户上传的聊天记录文件
+解析为标准消息格式
+清洗无效内容
+写入原始消息表
+触发后续 session 切分
+输入
+txt / json / csv 等导出的聊天记录文件
+用户选择的好友名称或 repo 名称
+输出
+repo
+raw_messages
+import_job 结果
+第一版建议
+先只支持一种最容易控制的输入格式，例如：
+
+纯文本导出格式
+或你自己定义的 JSON 格式
+不要一开始兼容太多平台格式。
+
+2.2 Session / Commit 切分模块 Segmentation Module
+职责
+把原始消息切成一段段 session，并形成 commit。
+
+逻辑
+采用规则 + LLM 混合：
+
+规则层
+提取：
+
+时间间隔
+跨日
+结束语
+结构收尾
+主题是否停止推进
+LLM 层
+判断：
+
+是否自然结束
+是否未完成中断
+是否弱结束
+输出
+sessions
+commits
+每个 commit 的 message range
+ending_type
+2.3 Snapshot 生成模块 Snapshot Module
+职责
+在每个 commit 结束后，生成结构化 snapshot。
+
+生成内容
+session_summary
+relationship_state
+persona_state
+shared_memory
+unresolved_state
+world_boundary
+evidence_refs
+输入
+当前 commit 的消息
+之前的 snapshot（如有）
+规则提取的结构化信号
+输出
+snapshot 记录
+memory chunks / embeddings
+2.4 Memory 检索模块 Memory Retrieval Module
+职责
+为 branch 聊天和 diff 提供可控记忆检索。
+
+检索来源
+branch 基点之前的 snapshots
+shared_memory
+unresolved_state
+关键消息片段
+commit 摘要
+约束
+必须严格遵守 world_boundary：
+
+禁止读取 branch 基点之后的 main 数据
+输出
+branch prompt 所需 context
+diff 分析所需 context
+2.5 Branch 对话模块 Branch Chat Module
+职责
+从某个 snapshot 启动 branch，并进行自然延续聊天。
+
+核心规则
+严格保持当时语气
+禁止安慰用户
+禁止补偿性回应
+禁止未来信息泄露
+允许自然演化，不预设圆满
+输入
+base_snapshot
+branch 历史消息
+用户当前输入
+memory retrieval context
+输出
+agent 回复
+branch message log
+branch 状态更新候选
+2.6 Branch 结束判断模块 Branch Ending Module
+职责
+判断 branch 是否达到阶段性结果并结束。
+
+结束条件
+满足任一：
+
+明显关系变化
+某个主题闭环
+与 main 相似收敛
+与 main 显著分叉
+判断方式
+规则 + LLM：
+
+规则看结构和指标变化
+LLM 看语义闭环与关系走向
+输出
+ended = true/false
+ending_reason
+ending_summary
+2.7 Diff 分析模块 Diff Module
+职责
+在 branch 结束后，对比 branch 与 main，生成分析报告。
+
+输出结构
+轨迹差异
+关键分叉点
+主线沟通偏差
+修正建议
+输入
+branch 全部消息
+base_snapshot
+main 对应后续段落
+branch 期间的关系状态变化
+3. 数据流设计
+3.1 导入阶段数据流
+text
+ 
+Upload File
+  -> Parse Raw Messages
+  -> Normalize Messages
+  -> Save raw_messages
+  -> Create repo
+  -> Run segmentation
+  -> Create commits
+  -> Generate snapshots
+  -> Build timeline
+3.2 Branch 阶段数据流
+text
+ 
+Select Snapshot
+  -> Create branch
+  -> Load base snapshot
+  -> Retrieve allowed memory
+  -> User sends first message
+  -> Generate agent reply
+  -> Update branch messages
+  -> Re-evaluate branch state
+  -> Check ending condition
+  -> If ended, run diff
+3.3 Diff 阶段数据流
+text
+ 
+Branch Ended
+  -> Collect branch transcript
+  -> Collect comparable main segment
+  -> Compute signal deltas
+  -> LLM analyze divergence
+  -> Generate diff report
+  -> Save diff_report
+4. 数据库设计
+建议先用 PostgreSQL，向量也放在 pgvector 中，避免系统过早分裂。
+
+4.1 核心表概览
+1. repos
+记录每个好友仓库
+
+2. raw_messages
+原始聊天消息
+
+3. commits
+session / commit
+
+4. snapshots
+每个 commit 结束后的状态快照
+
+5. branches
+分支元数据
+
+6. branch_messages
+branch 中产生的新消息
+
+7. diff_reports
+branch 结束后的分析报告
+
+8. memory_chunks
+用于检索的摘要片段 / 记忆片段
+
+9. embeddings
+向量索引数据
+
+10. jobs
+导入、分析、生成的任务状态
+
+4.2 表结构建议
+repos
+sql
+ 
+id UUID PK
+name TEXT
+friend_name TEXT
+source_type TEXT
+description TEXT
+created_at TIMESTAMP
+updated_at TIMESTAMP
+default_branch TEXT
+raw_messages
+sql
+ 
+id UUID PK
+repo_id UUID FK
+sender_role TEXT         -- user / friend
+sender_name TEXT
+message_text TEXT
+message_type TEXT        -- text / emoji / system
+sent_at TIMESTAMP
+sequence_no INT
+source_meta JSONB
+created_at TIMESTAMP
+commits
+sql
+ 
+id UUID PK
+repo_id UUID FK
+branch_name TEXT         -- main or branch_xxx
+parent_commit_id UUID NULL
+commit_index INT
+start_message_id UUID
+end_message_id UUID
+timestamp_start TIMESTAMP
+timestamp_end TIMESTAMP
+ending_type TEXT         -- natural_end / unfinished_interrupt / weak_end
+title TEXT
+summary TEXT
+created_at TIMESTAMP
+snapshots
+sql
+ 
+id UUID PK
+repo_id UUID FK
+commit_id UUID FK
+branch_name TEXT
+timestamp_start TIMESTAMP
+timestamp_end TIMESTAMP
+source_type TEXT         -- real_chat / branch_chat
+
+session_summary JSONB
+relationship_state JSONB
+persona_state JSONB
+shared_memory JSONB
+unresolved_state JSONB
+world_boundary JSONB
+evidence_refs JSONB
+
+created_at TIMESTAMP
+branches
+sql
+ 
+id UUID PK
+repo_id UUID FK
+name TEXT
+base_snapshot_id UUID FK
+base_commit_id UUID FK
+status TEXT              -- active / ended
+created_at TIMESTAMP
+ended_at TIMESTAMP NULL
+ending_reason TEXT NULL
+ending_summary TEXT NULL
+branch_messages
+sql
+ 
+id UUID PK
+branch_id UUID FK
+sender_role TEXT         -- user / agent
+message_text TEXT
+sequence_no INT
+sent_at TIMESTAMP
+meta JSONB
+created_at TIMESTAMP
+diff_reports
+sql
+ 
+id UUID PK
+repo_id UUID FK
+branch_id UUID FK
+base_snapshot_id UUID FK
+report_summary TEXT
+trajectory_diff JSONB
+key_divergence_points JSONB
+communication_biases JSONB
+repair_suggestions JSONB
+full_report JSONB
+created_at TIMESTAMP
+memory_chunks
+sql
+ 
+id UUID PK
+repo_id UUID FK
+source_type TEXT         -- snapshot / commit_summary / message_window / branch
+source_id UUID
+branch_scope TEXT        -- main / branch_name
+valid_until_commit_id UUID NULL
+content TEXT
+meta JSONB
+created_at TIMESTAMP
+embeddings
+sql
+ 
+id UUID PK
+memory_chunk_id UUID FK
+embedding VECTOR(1536)   -- 维度按模型调整
+created_at TIMESTAMP
+jobs
+sql
+ 
+id UUID PK
+job_type TEXT            -- import / segmentation / snapshot / diff
+status TEXT              -- pending / running / success / failed
+repo_id UUID NULL
+branch_id UUID NULL
+payload JSONB
+result JSONB
+error_message TEXT NULL
+created_at TIMESTAMP
+updated_at TIMESTAMP
+5. 文件存储设计
+本地文件系统即可。
+
+5.1 目录建议
+text
+ 
+data/
+  uploads/
+    repo_{id}/original/
+  normalized/
+    repo_{id}/messages.json
+  exports/
+    repo_{id}/timeline.json
+  logs/
+5.2 存储内容
+原始上传文件
+解析后的标准化消息文件
+临时中间结果
+调试日志
+6. API 设计
+第一版 API 尽量少而清晰。
+
+6.1 Repo / Import API
+POST /api/repos/import
+上传聊天记录并创建 repo
+
+请求：
+
+file
+friend_name
+repo_name
+响应：
+
+repo_id
+import_job_id
+GET /api/repos
+获取 repo 列表
+
+GET /api/repos/{repo_id}
+获取 repo 基本信息
+
+6.2 Timeline API
+GET /api/repos/{repo_id}/timeline
+返回：
+
+commits
+snapshots 摘要
+关系指标曲线数据
+GET /api/snapshots/{snapshot_id}
+返回 snapshot 详情
+
+6.3 Branch API
+POST /api/branches
+从 snapshot 创建 branch
+
+请求：
+
+json
+ 
+{
+  "repo_id": "...",
+  "base_snapshot_id": "..."
+}
+响应：
+
+branch_id
+branch_name
+GET /api/branches/{branch_id}
+获取 branch 元信息与消息列表
+
+POST /api/branches/{branch_id}/messages
+用户发送消息，生成 agent 回复
+
+请求：
+
+json
+ 
+{
+  "message": "..."
+}
+响应：
+
+json
+ 
+{
+  "user_message": {...},
+  "agent_message": {...},
+  "branch_state": {...},
+  "ended": false
+}
+如果结束：
+
+json
+ 
+{
+  "ended": true,
+  "ending_reason": "...",
+  "diff_report_id": "..."
+}
+6.4 Diff API
+GET /api/diff-reports/{report_id}
+获取完整 diff 报告
+
+7. Pipeline 设计
+系统核心不是 agent，而是 pipeline。
+
+7.1 Import Pipeline
+步骤：
+
+保存原始文件
+解析消息
+标准化消息结构
+写入 raw_messages
+创建 repo
+触发 segmentation pipeline
+7.2 Segmentation Pipeline
+步骤：
+
+按时间和结构信号生成候选 session 边界
+对候选边界调用 LLM 判断是否自然结束
+生成 commits
+为每个 commit 生成 title / summary
+触发 snapshot pipeline
+7.3 Snapshot Pipeline
+步骤：
+
+提取 commit 消息片段
+计算规则信号
+调用 LLM 生成：
+session_summary
+relationship_state
+persona_state
+shared_memory
+unresolved_state
+写入 world_boundary
+保存 snapshot
+生成 memory_chunks
+生成 embeddings
+7.4 Branch Reply Pipeline
+步骤：
+
+加载 branch base snapshot
+检索允许访问的 memory
+拼装 branch prompt
+调用 LLM 生成回复
+保存 branch_messages
+更新 branch 状态候选
+判断是否结束
+如结束，触发 diff pipeline
+7.5 Diff Pipeline
+步骤：
+
+收集 branch transcript
+收集 main 中对应对比段
+计算结构信号差异
+调用 LLM 生成差异分析
+保存 diff_report
+8. Prompt 架构设计
+建议把 prompt 分成固定模板，避免逻辑混乱。
+
+8.1 Session End Judge Prompt
+目标：
+
+判断一段对话是否自然结束
+输出 ending_type
+输入：
+
+消息片段
+时间间隔
+结构信号
+输出：
+
+natural_end / unfinished_interrupt / weak_end
+简短理由
+8.2 Snapshot Generator Prompt
+目标：
+生成 snapshot 的结构化 JSON。
+
+输入：
+
+当前 commit 消息
+上一个 snapshot 摘要
+规则信号
+输出：
+
+session_summary
+relationship_state
+persona_state
+shared_memory
+unresolved_state
+8.3 Branch Reply Prompt
+目标：
+生成 branch 中的 agent 回复。
+
+必须包含：
+
+当前是哪个 snapshot 切出的 branch
+只允许使用 cutoff 前信息
+当前 persona_state
+当前 relationship_state
+shared_memory
+unresolved_state
+branch 历史消息
+用户当前输入
+硬规则：
+
+强硬保持当时语气
+禁止安慰用户
+禁止补偿性回应
+禁止未来信息
+不要为了推进剧情而强行升温
+8.4 Branch End Judge Prompt
+目标：
+判断 branch 是否结束。
+
+输入：
+
+当前 branch 完整对话
+branch 起点 snapshot
+main 对照摘要
+当前关系指标变化
+输出：
+
+ended
+reason_type
+summary
+8.5 Diff Analyzer Prompt
+目标：
+生成 branch vs main 的差异分析。
+
+输出模块：
+
+trajectory_diff
+key_divergence_points
+communication_biases
+repair_suggestions
+措辞要求：
+
+用“可能”“推断”“倾向”
+不要绝对化
+不要过度心理诊断
+9. LLM Provider 抽象层
+不要把业务逻辑直接写死在某个 API 上。
+
+9.1 抽象接口建议
+python
+ 
+class LLMProvider:
+    def chat(self, messages, model, temperature=0.7): ...
+    def json_completion(self, prompt, schema, model): ...
+    def embed(self, texts, model): ...
+9.2 业务服务层建议
+python
+ 
+class SessionJudgeService
+class SnapshotService
+class BranchReplyService
+class BranchEndService
+class DiffService
+class EmbeddingService
+这样未来换模型只改 provider，不动业务层。
+
+10. 前端架构设计
+10.1 页面结构
+/repos
+仓库列表页
+
+/repos/[id]
+timeline 页面
+
+/snapshots/[id]
+snapshot 详情页
+
+/branches/[id]
+branch 聊天页
+
+/diff/[id]
+diff 报告页
+
+10.2 前端组件建议
+Timeline 相关
+CommitList
+RelationshipChart
+SnapshotCard
+BranchCreateButton
+Branch 聊天相关
+BranchHeader
+MemoryContextPanel
+ChatMessageList
+ChatInputBox
+BranchStatusBadge
+Diff 相关
+DiffSummaryCard
+MetricComparisonChart
+DivergencePointList
+CommunicationBiasPanel
+RepairSuggestionPanel
+11. 关系指标计算设计
+第一版采用“规则信号 + LLM 标签”的混合方式。
+
+11.1 规则信号示例
+avg_reply_length
+avg_reply_delay
+user_initiation_ratio
+friend_question_count
+topic_extension_count
+abrupt_stop_count
+short_reply_ratio
+emotional_word_density
+11.2 输出方式
+第一版建议：
+
+标签：low / medium / high
+趋势：up / down / stable
+不要一开始过度追求精确数值。
+
+12. 开发顺序建议
+非常重要。不要并行乱做。
+
+Phase 1：数据底座
+建数据库
+建表
+文件上传
+消息解析
+raw_messages 写入
+目标：
+能导入一个 repo
+
+Phase 2：timeline 主线
+session 切分
+commit 生成
+snapshot 生成
+timeline API
+timeline 页面
+目标：
+能看历史主线
+
+Phase 3：branch 核心
+branch 创建
+branch prompt
+branch 消息存储
+branch 聊天页
+结束判断
+目标：
+能从一个 snapshot 开 branch 并自然聊天
+
+Phase 4：diff 闭环
+diff pipeline
+diff report 存储
+diff 页面
+branch 结束后自动跳转 diff
+目标：
+完整闭环跑通
+
+Phase 5：打磨
+prompt 稳定性优化
+关系指标展示优化
+snapshot 可解释性优化
+错误处理和日志
+13. 最小可运行版本定义
+如果你只做最小 demo，建议范围再缩一次：
+
+必须有
+单 repo 导入
+单好友
+timeline
+snapshot 详情
+从 snapshot 开 branch
+branch 聊天
+branch 结束
+diff 报告
+可以先砍掉
+向量检索复杂策略
+多 branch 管理
+图表特别复杂的可视化
+自动 tag
+高级搜索
+批量导入
+14. 风险点与规避方案
+风险 1：模型不稳定，branch 不像那个人
+规避
+强化 branch prompt
+用 snapshot 结构化约束
+加 few-shot 示例
+降低温度
+风险 2：未来信息泄露
+规避
+memory retrieval 只按 cutoff 检索
+prompt 中明确禁止
+后端层做硬过滤
+风险 3：diff 过度解读
+规避
+使用“推断/可能/倾向”
+结合规则信号证据
+不输出绝对心理判断
+风险 4：导入格式复杂
+规避
+第一版只支持一种格式
+先定义标准导入模板
+15. 本地开发环境建议
+目录结构建议
+text
+ 
+memory-branch/
+  frontend/
+  backend/
+  data/
+  docs/
+  scripts/
+  docker/
+frontend
+Next.js 项目
+
+backend
+FastAPI 项目
+
+data
+本地上传文件、日志、临时数据
+
+docs
+PRD、架构、prompt 文档
+
+scripts
+初始化数据库、导入测试数据
+
+16. 推荐目录结构
+backend
+text
+ 
+backend/
+  app/
+    api/
+    core/
+    db/
+    models/
+    schemas/
+    services/
+    pipelines/
+    prompts/
+    utils/
+    main.py
+api
+路由层
+
+core
+配置、常量、日志
+
+db
+数据库连接、迁移
+
+models
+ORM 模型
+
+schemas
+Pydantic schema
+
+services
+业务服务
+
+pipelines
+导入、snapshot、branch、diff 工作流
+
+prompts
+各类 prompt 模板
+
+17. 架构最终结论
+这套 v0.1 架构的核心思想是：
+
+1. 用 Postgres + pgvector 做统一数据底座
+避免过早引入太多基础设施。
+
+2. 用 FastAPI 承担所有业务编排
+保证 pipeline 可控。
+
+3. 用 Next.js 做 timeline / branch / diff 三个核心界面
+先把产品闭环跑通。
+
+4. 用结构化 snapshot 约束 branch 回复
+避免模型漂移成安慰型 AI。
+
+5. 用严格 world boundary 保证时间一致性
+这是产品成立的关键。
+

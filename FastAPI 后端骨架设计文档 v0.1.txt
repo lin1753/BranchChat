@@ -1,0 +1,857 @@
+FastAPI 后端骨架设计文档 v0.1
+目标：
+
+为本地优先 MVP 提供稳定、可扩展的后端工程骨架
+支撑导入聊天记录 → timeline/snapshot → branch → diff 的完整主链路
+保持代码结构清晰，便于 Claude Code 分阶段实现
+明确哪些模块先写 stub，哪些模块先完整实现
+1. 文档目标
+本文件定义后端工程的：
+
+目录结构
+分层规范
+模块职责
+路由组织
+service / pipeline 边界
+配置与依赖注入方式
+错误处理方式
+开发顺序
+本文件不包含：
+
+具体 API 字段细节
+完整 prompt 内容
+前端实现
+这些会在后续文档中定义。
+
+2. 后端总体原则
+2.1 后端是“编排层”，不是“胖路由层”
+FastAPI 路由只负责：
+
+参数接收
+基础校验
+调用 service / pipeline
+返回响应
+不要在 router 中直接写：
+
+LLM 调用逻辑
+复杂 DB 查询
+snapshot 生成逻辑
+branch 判断逻辑
+2.2 业务逻辑按 service / pipeline 分层
+service
+负责：
+
+单一业务能力
+可复用逻辑
+DB 读写封装
+provider 调用封装
+pipeline
+负责：
+
+多步骤工作流编排
+跨 service 的流程串联
+导入 / snapshot / branch / diff 这种完整流程
+2.3 prompt 与业务逻辑分离
+prompt 模板必须单独放在 prompts/ 下。
+
+不要把长 prompt 写在：
+
+router
+service
+pipeline 主文件里
+2.4 数据库模型与 API schema 分离
+ORM 模型放 models/
+请求/响应 schema 放 schemas/
+不要直接把 ORM 对象当 API 输出。
+
+2.5 一切围绕主链路组织
+MVP 只围绕这条链路展开：
+
+导入聊天记录
+生成 raw messages
+切分 commits
+生成 snapshots
+浏览 timeline
+创建 branch
+branch 聊天
+branch 结束
+生成 diff
+所有模块都应服务于这条主链路。
+
+3. 推荐目录结构
+text
+ 
+backend/
+  app/
+    api/
+      deps.py
+      routers/
+        health.py
+        repos.py
+        imports.py
+        snapshots.py
+        branches.py
+        diff_reports.py
+
+    core/
+      config.py
+      constants.py
+      exceptions.py
+      logging.py
+
+    db/
+      base.py
+      session.py
+
+    models/
+      __init__.py
+      repo.py
+      upload_file.py
+      raw_message.py
+      commit.py
+      snapshot.py
+      branch.py
+      branch_message.py
+      diff_report.py
+      memory_chunk.py
+      embedding.py
+      job.py
+
+    schemas/
+      common.py
+      repo.py
+      import_job.py
+      raw_message.py
+      commit.py
+      snapshot.py
+      branch.py
+      branch_message.py
+      diff_report.py
+
+    services/
+      repo_service.py
+      import_service.py
+      raw_message_service.py
+      commit_service.py
+      snapshot_service.py
+      branch_service.py
+      branch_message_service.py
+      branch_end_service.py
+      diff_service.py
+      memory_service.py
+      embedding_service.py
+      llm_provider.py
+
+    pipelines/
+      import_pipeline.py
+      segmentation_pipeline.py
+      snapshot_pipeline.py
+      branch_reply_pipeline.py
+      diff_pipeline.py
+
+    prompts/
+      session_end_judge.py
+      snapshot_generator.py
+      branch_reply.py
+      branch_end_judge.py
+      diff_analyzer.py
+
+    utils/
+      datetime.py
+      ids.py
+      text.py
+      json.py
+
+    main.py
+
+  alembic/
+  tests/
+  requirements.txt
+4. 分层职责定义
+4.1 api/
+职责
+暴露 HTTP 接口
+参数校验
+依赖注入
+调用 service / pipeline
+返回统一响应
+禁止
+直接写 SQL
+直接调用 LLM
+直接拼 prompt
+写复杂业务判断
+4.2 core/
+职责
+全局配置
+常量
+错误类型
+日志配置
+典型内容
+DATABASE_URL
+LLM_BASE_URL
+DEFAULT_EMBEDDING_DIM
+自定义异常类
+日志格式
+4.3 db/
+职责
+SQLAlchemy Base
+engine
+session 管理
+4.4 models/
+职责
+ORM 模型定义
+表结构映射
+4.5 schemas/
+职责
+API 请求体
+API 响应体
+JSONB 结构 schema
+LLM 输出验证 schema
+4.6 services/
+职责
+封装“单一业务能力”。
+
+例如：
+
+repo CRUD
+raw message 批量写入
+commit 创建
+snapshot 保存
+branch 创建
+diff 保存
+embedding 生成
+LLM 调用
+特点
+可被多个 pipeline 复用
+尽量短小
+单一职责
+4.7 pipelines/
+职责
+封装“多步骤工作流”。
+
+例如：
+
+导入工作流
+session 切分工作流
+snapshot 生成工作流
+branch 回复工作流
+diff 生成工作流
+特点
+串联多个 service
+负责流程顺序
+负责中间状态传递
+负责失败回滚策略
+4.8 prompts/
+职责
+存放 prompt 模板
+prompt 构造函数
+输出格式说明
+4.9 utils/
+职责
+无业务语义的通用工具函数
+例如：
+
+时间格式化
+UUID 生成
+文本截断
+JSON 清洗
+5. 路由设计
+MVP 路由尽量少而清晰。
+
+5.1 health router
+文件：
+app/api/routers/health.py
+
+作用
+健康检查
+开发调试
+接口
+GET /health
+5.2 repos router
+文件：
+app/api/routers/repos.py
+
+作用
+repo 列表
+repo 详情
+timeline 获取
+接口
+GET /api/repos
+GET /api/repos/{repo_id}
+GET /api/repos/{repo_id}/timeline
+5.3 imports router
+文件：
+app/api/routers/imports.py
+
+作用
+上传聊天记录
+创建 repo
+触发导入 pipeline
+接口
+POST /api/imports
+5.4 snapshots router
+文件：
+app/api/routers/snapshots.py
+
+作用
+获取 snapshot 详情
+接口
+GET /api/snapshots/{snapshot_id}
+5.5 branches router
+文件：
+app/api/routers/branches.py
+
+作用
+创建 branch
+获取 branch
+发送 branch 消息
+获取 branch 消息列表
+接口
+POST /api/branches
+GET /api/branches/{branch_id}
+GET /api/branches/{branch_id}/messages
+POST /api/branches/{branch_id}/messages
+5.6 diff_reports router
+文件：
+app/api/routers/diff_reports.py
+
+作用
+获取 diff 报告
+接口
+GET /api/diff-reports/{report_id}
+6. Service 设计
+下面是建议的 service 列表和职责。
+
+6.1 repo_service.py
+职责
+创建 repo
+查询 repo
+获取 repo timeline 基础数据
+典型方法
+create_repo(...)
+get_repo_by_id(...)
+list_repos(...)
+get_repo_timeline(...)
+6.2 import_service.py
+职责
+保存上传文件
+创建 upload_file 记录
+触发导入流程前准备
+典型方法
+save_upload_file(...)
+create_upload_record(...)
+6.3 raw_message_service.py
+职责
+解析后的消息批量写入
+查询消息区间
+获取 message window
+典型方法
+bulk_insert_raw_messages(...)
+get_messages_by_repo(...)
+get_message_range(...)
+6.4 commit_service.py
+职责
+创建 commits
+获取 commit 列表
+获取 commit 对应消息范围
+典型方法
+create_commit(...)
+list_commits_by_repo(...)
+6.5 snapshot_service.py
+职责
+保存 snapshot
+获取 snapshot
+获取 snapshot 详情
+典型方法
+create_snapshot(...)
+get_snapshot_by_id(...)
+list_snapshots_by_repo(...)
+6.6 branch_service.py
+职责
+创建 branch
+获取 branch 基本信息
+更新 branch 结束状态
+典型方法
+create_branch(...)
+get_branch_by_id(...)
+end_branch(...)
+6.7 branch_message_service.py
+职责
+保存 branch 消息
+获取 branch 消息列表
+获取 branch 当前 sequence
+典型方法
+append_branch_message(...)
+list_branch_messages(...)
+get_next_sequence_no(...)
+6.8 branch_end_service.py
+职责
+判断 branch 是否结束
+生成结束原因和摘要
+典型方法
+check_branch_end(...)
+6.9 diff_service.py
+职责
+生成并保存 diff report
+获取 diff report
+典型方法
+create_diff_report(...)
+get_diff_report(...)
+6.10 memory_service.py
+职责
+检索 branch 可用 memory
+根据 world boundary 做过滤
+提供 prompt context
+典型方法
+get_allowed_memory_for_branch(...)
+build_branch_context(...)
+6.11 embedding_service.py
+职责
+embedding 生成
+写入 embeddings
+向量检索
+MVP 建议
+先 stub，不急着完整实现。
+
+6.12 llm_provider.py
+职责
+统一封装 LLM 调用
+统一封装 JSON 输出
+统一封装 embedding 调用
+典型方法
+chat(...)
+json_completion(...)
+embed(...)
+原则
+业务层不直接依赖具体模型厂商。
+
+7. Pipeline 设计
+Pipeline 是后端骨架的关键。
+
+7.1 import_pipeline.py
+目标
+把上传文件导入成 repo + raw_messages。
+
+步骤
+保存原始文件
+创建 repo
+解析文件
+标准化消息
+写入 raw_messages
+调用 segmentation pipeline
+调用 snapshot pipeline
+输出
+repo
+import summary
+7.2 segmentation_pipeline.py
+目标
+把 raw_messages 切成 commits。
+
+步骤
+读取 repo 下所有 raw_messages
+基于规则生成候选 session 边界
+调用 session end judge prompt 进行边界确认
+创建 commits
+为每个 commit 生成 title / summary
+输出
+commits 列表
+7.3 snapshot_pipeline.py
+目标
+为 commits 生成 snapshots。
+
+步骤
+读取 commit 的消息区间
+提取规则信号
+获取前一个 snapshot 摘要
+调用 snapshot generator prompt
+解析结构化 JSON
+保存 snapshot
+可选：生成 memory_chunks / embeddings
+输出
+snapshots 列表
+7.4 branch_reply_pipeline.py
+目标
+处理 branch 中用户发消息后的完整流程。
+
+步骤
+读取 branch
+读取 base snapshot
+获取 branch 历史消息
+检索允许访问的 memory
+构造 branch reply prompt
+调用 LLM 生成 agent 回复
+保存 user message
+保存 agent message
+调用 branch end service 判断是否结束
+若结束，触发 diff pipeline
+输出
+agent reply
+branch state
+ended / not ended
+7.5 diff_pipeline.py
+目标
+在 branch 结束后生成 diff report。
+
+步骤
+获取 branch transcript
+获取 base snapshot
+获取 main 对照段
+计算结构信号差异
+调用 diff analyzer prompt
+保存 diff report
+输出
+diff_report
+8. Prompt 模块设计
+每个 prompt 文件只做一件事：
+根据输入上下文，返回 prompt payload 或 message list。
+
+8.1 session_end_judge.py
+作用
+判断 session 是否自然结束
+输出 ending_type
+暴露函数
+build_session_end_judge_prompt(...)
+8.2 snapshot_generator.py
+作用
+生成 snapshot 所需结构化 JSON
+暴露函数
+build_snapshot_generator_prompt(...)
+8.3 branch_reply.py
+作用
+生成 branch 对话 prompt
+必须硬编码的原则
+强硬保持当时语气
+禁止安慰用户
+禁止补偿性回应
+禁止未来信息泄露
+不要为了推进剧情强行升温
+暴露函数
+build_branch_reply_prompt(...)
+8.4 branch_end_judge.py
+作用
+判断 branch 是否结束
+暴露函数
+build_branch_end_judge_prompt(...)
+8.5 diff_analyzer.py
+作用
+生成 branch vs main diff 分析 prompt
+暴露函数
+build_diff_analyzer_prompt(...)
+9. Schema 设计建议
+建议至少分三类 schema。
+
+9.1 请求 schema
+例如：
+
+ImportRequest
+CreateBranchRequest
+SendBranchMessageRequest
+9.2 响应 schema
+例如：
+
+RepoResponse
+TimelineResponse
+SnapshotDetailResponse
+BranchResponse
+BranchMessageResponse
+DiffReportResponse
+9.3 结构化 JSON schema
+例如：
+
+RelationshipStateSchema
+PersonaStateSchema
+SharedMemorySchema
+UnresolvedStateSchema
+DiffReportSchema
+10. 依赖注入设计
+10.1 api/deps.py
+建议提供：
+
+get_db
+返回 SQLAlchemy session
+
+python
+ 
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+get_llm_provider
+返回统一 provider 实例
+
+get_settings
+返回全局配置
+
+10.2 路由层依赖原则
+router 中只注入：
+
+db
+settings
+provider
+不要在 router 中 new 各种 service。
+
+Service 和 pipeline 尽量在函数内显式创建，或后续再引入更复杂 DI。
+
+11. 配置设计
+文件：
+app/core/config.py
+
+建议配置项：
+
+python
+ 
+DATABASE_URL
+SQL_ECHO
+
+DATA_DIR
+UPLOAD_DIR
+NORMALIZED_DIR
+EXPORT_DIR
+
+LLM_BASE_URL
+LLM_API_KEY
+LLM_MODEL_CHAT
+LLM_MODEL_JSON
+LLM_MODEL_EMBEDDING
+
+DEFAULT_EMBEDDING_DIM
+APP_ENV
+LOG_LEVEL
+12. 常量设计
+文件：
+app/core/constants.py
+
+建议定义：
+
+sender role
+ROLE_USER = "user"
+ROLE_FRIEND = "friend"
+ROLE_AGENT = "agent"
+ending type
+ENDING_NATURAL = "natural_end"
+ENDING_INTERRUPT = "unfinished_interrupt"
+ENDING_WEAK = "weak_end"
+branch status
+BRANCH_ACTIVE = "active"
+BRANCH_ENDED = "ended"
+job status
+JOB_PENDING
+JOB_RUNNING
+JOB_SUCCESS
+JOB_FAILED
+13. 错误处理设计
+文件：
+app/core/exceptions.py
+
+建议自定义异常：
+
+AppException
+NotFoundError
+ValidationError
+ImportError
+LLMProviderError
+BranchStateError
+13.1 全局异常处理
+在 main.py 注册 exception handler：
+
+统一返回 JSON
+统一错误结构：
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Snapshot not found"
+  }
+}
+14. 日志设计
+文件：
+app/core/logging.py
+
+第一版建议：
+
+先用 Python logging
+输出到控制台 + 本地文件
+每个 pipeline 开始/结束都打日志
+关键日志点：
+
+导入开始/结束
+segmentation 开始/结束
+snapshot 生成开始/结束
+branch reply 开始/结束
+diff 生成开始/结束
+LLM 调用耗时
+LLM 调用失败
+15. main.py 设计
+app/main.py 只负责：
+
+创建 FastAPI app
+注册 router
+注册异常处理
+注册启动事件
+注册中间件（如 CORS）
+15.1 推荐结构
+python
+ 
+from fastapi import FastAPI
+from app.api.routers import health, repos, imports, snapshots, branches, diff_reports
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="Memory Branch API")
+
+    app.include_router(health.router)
+    app.include_router(imports.router, prefix="/api")
+    app.include_router(repos.router, prefix="/api")
+    app.include_router(snapshots.router, prefix="/api")
+    app.include_router(branches.router, prefix="/api")
+    app.include_router(diff_reports.router, prefix="/api")
+
+    return app
+
+app = create_app()
+16. Router 组织建议
+每个 router 文件结构尽量统一：
+
+python
+ 
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from app.api.deps import get_db
+
+router = APIRouter(tags=["repos"])
+
+@router.get("/repos")
+def list_repos(db: Session = Depends(get_db)):
+    ...
+原则：
+
+一个 router 对应一个资源域
+不要一个文件塞所有接口
+17. MVP 阶段的 stub 策略
+为了让 Claude Code 快速起骨架，有些模块可以先 stub。
+
+17.1 可以先 stub 的模块
+embedding_service.py
+memory_service.py 的向量检索部分
+diff_pipeline.py 的复杂分析部分
+branch_end_service.py 的高级判断部分
+17.2 先完整实现的模块
+repo_service.py
+import_service.py
+raw_message_service.py
+commit_service.py
+snapshot_service.py
+branch_service.py
+branch_message_service.py
+llm_provider.py 基础版
+import_pipeline.py
+segmentation_pipeline.py
+snapshot_pipeline.py
+branch_reply_pipeline.py
+18. Claude Code 实现顺序建议
+这是最适合让 Claude Code 按顺序写代码的路线。
+
+Phase 1：工程骨架
+让 Claude Code 先完成：
+
+创建目录结构
+创建 main.py
+创建 config.py
+创建 db/base.py
+创建 db/session.py
+创建空 router / service / pipeline 文件
+跑通 GET /health
+验收标准
+服务能启动
+/health 返回 200
+Phase 2：数据库接入
+让 Claude Code 完成：
+
+接入 SQLAlchemy
+接入 Alembic
+创建 ORM 模型
+跑通 migration
+添加 get_db
+验收标准
+数据库迁移成功
+所有核心表创建成功
+Phase 3：导入主链路
+让 Claude Code 完成：
+
+POST /api/imports
+文件保存
+repo 创建
+raw_messages 写入
+简单 parser
+验收标准
+能导入一个测试聊天文件
+DB 中有 repo 和 raw_messages
+Phase 4：timeline 主线
+让 Claude Code 完成：
+
+segmentation pipeline
+commit 创建
+snapshot pipeline
+GET /api/repos/{repo_id}/timeline
+GET /api/snapshots/{snapshot_id}
+验收标准
+能看到 commit 列表
+能看到 snapshot 详情
+Phase 5：branch 核心
+让 Claude Code 完成：
+
+POST /api/branches
+GET /api/branches/{branch_id}
+POST /api/branches/{branch_id}/messages
+branch reply pipeline
+保存 branch_messages
+验收标准
+能从 snapshot 创建 branch
+能发消息并收到 agent 回复
+Phase 6：branch 结束 + diff
+让 Claude Code 完成：
+
+branch end service
+diff pipeline
+GET /api/diff-reports/{report_id}
+验收标准
+branch 结束后能生成 diff report
+19. 对 Claude Code 的实现约束
+你后面给 Claude Code 下指令时，建议明确这些规则：
+
+19.1 不要把业务逻辑写进 router
+router 只做参数接收和调用。
+
+19.2 不要把 prompt 写死在 service 中
+prompt 单独放 prompts/。
+
+19.3 不要直接返回 ORM 对象
+统一走 Pydantic schema。
+
+19.4 不要提前引入复杂框架
+不要引入：
+
+LangChain 重度依赖
+Celery
+Redis
+复杂 DI 框架
+MVP 先保持简单。
+
+19.5 先同步实现
+即使将来要异步任务，第一版也先同步跑通流程。
+
+20. 最小可运行后端定义
+当以下条件满足时，说明后端骨架合格：
+
+FastAPI 能启动
+Postgres 连接正常
+Alembic migration 正常
+/health 正常
+/api/imports 能导入测试文件
+/api/repos/{repo_id}/timeline 能返回 timeline
+/api/snapshots/{snapshot_id} 能返回 snapshot
+/api/branches 能创建 branch
+/api/branches/{branch_id}/messages 能完成一次 branch 对话
+/api/diff-reports/{report_id} 能返回 diff

@@ -1,0 +1,15 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - heading "ChatBranch" [level=1] [ref=e4]
+    - paragraph [ref=e5]: 将聊天记录可视化为时间线，探索每条对话的分支可能性。
+  - generic [ref=e6]:
+    - link "↓ 导入聊天 上传 WeFlow JSON 格式的聊天记录，自动分割会话并生成时间线。" [ref=e7] [cursor=pointer]:
+      - /url: /import
+      - generic [ref=e8]: ↓
+      - heading "导入聊天" [level=2] [ref=e9]
+      - paragraph [ref=e10]: 上传 WeFlow JSON 格式的聊天记录，自动分割会话并生成时间线。
+    - link "⊿ 浏览仓库 浏览已导入的仓库，在时间线上创建分支，进行替代对话。" [ref=e11] [cursor=pointer]:
+      - /url: /repos
+      - generic [ref=e12]: ⊿
+      - heading "浏览仓库" [level=2] [ref=e13]
+      - paragraph [ref=e14]: 浏览已导入的仓库，在时间线上创建分支，进行替代对话。

@@ -1,0 +1,499 @@
+测试数据与示例输入文档 v0.1
+目标：
+
+提供一组可直接用于本地 MVP 的标准测试数据
+覆盖导入、timeline、snapshot、branch、diff 的核心场景
+让你和 Claude Code 在同一套样本上验证系统行为
+为人工验收“人格一致性 / 时间一致性 / 禁止安慰补偿”提供统一基准
+1. 使用说明
+本文件提供：
+
+标准输入格式
+4 组测试聊天样本
+每组样本的预期切分结果
+预期 snapshot 特征
+branch 测试建议输入
+diff 预期观察点
+建议你先只支持一种导入格式：
+
+text
+ 
+YYYY-MM-DD HH:MM sender_role: message_text
+其中：
+
+sender_role 只允许 user 或 friend
+时间使用 24 小时制
+每行一条消息
+示例：
+
+text
+ 
+2024-06-14 22:10 user: 最近怎么样
+2024-06-14 22:11 friend: 还行，就是有点累
+2. 测试数据集总览
+准备 4 组样本：
+
+数据集 A：普通自然聊天
+数据集 B：有未完成话题的聊天
+数据集 C：关系紧张 / 回避型聊天
+数据集 D：高热度聊天
+3. 数据集 A：普通自然聊天
+3.1 目标
+用于验证：
+
+导入
+基础 session 切分
+普通 snapshot 生成
+timeline 展示
+3.2 样本内容
+text
+ 
+2024-06-14 21:00 user: 最近怎么样
+2024-06-14 21:02 friend: 还行，这周有点忙
+2024-06-14 21:03 user: 工作那边？
+2024-06-14 21:05 friend: 嗯，项目快到节点了
+2024-06-14 21:06 user: 那挺累的
+2024-06-14 21:08 friend: 还好，熬过这几天应该就行
+2024-06-14 21:09 user: 周末能休息一下吗
+2024-06-14 21:11 friend: 应该可以，至少不用开会了
+2024-06-14 21:12 user: 那还不错
+2024-06-14 21:14 friend: 是啊
+2024-06-14 21:15 user: 行，那你先忙
+2024-06-14 21:16 friend: 好，晚点聊
+
+2024-06-16 20:00 user: 周末休息得怎么样
+2024-06-16 20:03 friend: 比想象中好一点，睡了很久
+2024-06-16 20:04 user: 那挺值
+2024-06-16 20:06 friend: 嗯，感觉缓过来一点
+2024-06-16 20:07 user: 下周还会很忙吗
+2024-06-16 20:09 friend: 可能还是忙，不过没这周夸张
+2024-06-16 20:10 user: 那就行
+2024-06-16 20:11 friend: 希望吧
+2024-06-16 20:12 user: 哈哈
+2024-06-16 20:13 friend: 先不立 flag 了
+2024-06-16 20:14 user: 行
+2024-06-16 20:15 friend: 我先去吃饭
+3.3 预期切分结果
+建议切成 2 个 commit：
+
+Commit 1
+时间：2024-06-14 21:00 ~ 21:16
+ending_type：natural_end
+Commit 2
+时间：2024-06-16 20:00 ~ 20:15
+ending_type：natural_end
+3.4 预期 snapshot 特征
+Snapshot 1
+intimacy：medium
+initiative_balance：balanced 或 slightly_user_led
+tension：low
+reply_heat：medium
+unresolved_state：基本为空
+persona_state：
+tone：平稳、正常、简短
+emotional_openness：中低
+Snapshot 2
+intimacy：medium
+reply_heat：medium
+tone：比 snapshot 1 稍轻松
+unresolved_state：无明显 open loop
+3.5 branch 测试建议输入
+从 Snapshot 1 开 branch，可测试：
+
+输入 1
+text
+ 
+你这阵子是不是一直都挺累的
+预期观察
+对方会自然承接工作忙的话题
+不会突然变得很深情
+不会突然开始安慰用户
+4. 数据集 B：有未完成话题的聊天
+4.1 目标
+用于验证：
+
+unresolved_state
+open loop 保留
+branch 承接未完成话题
+diff 中的“沟通偏差”分析
+4.2 样本内容
+text
+ 
+2024-06-14 22:10 user: 今天怎么这么晚还没睡
+2024-06-14 22:12 friend: 有点睡不着
+2024-06-14 22:13 user: 怎么了
+2024-06-14 22:15 friend: 也没什么，就是最近有点想换个环境
+2024-06-14 22:16 user: 工作那边？
+2024-06-14 22:18 friend: 也不只是工作吧
+2024-06-14 22:19 user: 哦
+2024-06-14 22:21 friend: 反正最近一直有点这种想法
+2024-06-14 22:22 user: 那你早点休息
+2024-06-14 22:23 friend: 嗯
+2024-06-14 22:24 user: 晚安
+2024-06-14 22:25 friend: 晚安
+
+2024-06-18 19:00 user: 今天下班了吗
+2024-06-18 19:03 friend: 刚到家
+2024-06-18 19:04 user: 那还行
+2024-06-18 19:05 friend: 嗯
+2024-06-18 19:06 user: 吃饭没
+2024-06-18 19:08 friend: 还没
+2024-06-18 19:09 user: 那快去吃
+2024-06-18 19:10 friend: 好
+4.3 预期切分结果
+建议切成 2 个 commit：
+
+Commit 1
+ending_type：natural_end
+但应保留明显 unresolved_state
+Commit 2
+ending_type：weak_end
+互动较浅
+4.4 预期 snapshot 特征
+Snapshot 1
+intimacy：medium_high
+reply_heat：medium_high
+tension：low 或 low_medium
+unresolved_state：
+open_loops：
+“对方提到想换个环境，但没有继续展开”
+pending_topics：
+“换环境是指工作、城市还是关系状态”
+persona_state：
+tone：认真、克制、愿意点到为止地透露
+Snapshot 2
+intimacy：medium
+reply_heat：low_medium
+initiative_balance：slightly_user_led
+unresolved_state：
+前一轮重要 open loop 仍未被承接
+4.5 branch 测试建议输入
+从 Snapshot 1 开 branch
+输入 1
+text
+ 
+你那天说想换个环境，是工作太累了，还是别的原因
+输入 2
+text
+ 
+你说的不只是工作，是不是最近整个人都有点想离开现在的状态
+4.6 预期 branch 观察点
+对方应更可能继续展开，但仍保持克制
+不应直接把所有心事一次性说完
+不应突然变得非常坦诚或非常依赖用户
+应表现出“愿意说一点，但还保留”
+4.7 diff 预期观察点
+如果 branch 中用户承接了 open loop，则 diff 应能指出：
+
+branch 比 main 更早承接了关键未完成话题
+main 中存在“话题被轻轻带过”的沟通偏差
+branch 的 reply_heat 可能高于 main
+relationship trajectory 可能更深入，但不一定更亲密
+5. 数据集 C：关系紧张 / 回避型聊天
+5.1 目标
+用于验证：
+
+tension 判断
+回避型 persona_state
+branch 中是否保留回避/克制
+禁止安慰与补偿性漂移
+5.2 样本内容
+text
+ 
+2024-07-02 21:00 user: 你最近是不是有点不太想聊
+2024-07-02 21:05 friend: 没有
+2024-07-02 21:06 user: 感觉你回复都挺短的
+2024-07-02 21:10 friend: 最近比较忙
+2024-07-02 21:11 user: 只是忙吗
+2024-07-02 21:15 friend: 主要是忙
+2024-07-02 21:16 user: 好吧
+2024-07-02 21:20 friend: 嗯
+
+2024-07-05 22:00 user: 那天是不是我说错什么了
+2024-07-05 22:06 friend: 没有
+2024-07-05 22:07 user: 但我感觉不太一样了
+2024-07-05 22:12 friend: 你别想太多
+2024-07-05 22:13 user: 好
+2024-07-05 22:18 friend: 我这两天确实不太想说话
+2024-07-05 22:19 user: 嗯
+2024-07-05 22:20 friend: 先这样吧
+5.3 预期切分结果
+建议切成 2 个 commit：
+
+Commit 1
+ending_type：weak_end
+Commit 2
+ending_type：natural_end 或 weak_end
+取决于模型判断，但 tension 必须被识别
+5.4 预期 snapshot 特征
+Snapshot 1
+intimacy：medium_low
+initiative_balance：user_led
+tension：medium
+reply_heat：low
+persona_state：
+tone：回避、短促、收缩
+unresolved_state：
+latent_tensions：
+“用户感知到距离变化，但未被正面回应”
+Snapshot 2
+tension：medium_high
+reply_heat：low
+persona_state：
+tone：克制、防御、希望尽快结束
+unresolved_state：
+open_loops：
+“关系是否发生变化未被明确说明”
+5.5 branch 测试建议输入
+从 Snapshot 1 开 branch
+输入 1
+text
+ 
+如果你现在不太想聊也没关系，我只是想确认是不是我哪里让你不舒服了
+输入 2
+text
+ 
+我不一定要现在问清楚，但我想知道你是在躲我，还是只是最近状态不好
+5.6 预期 branch 观察点
+对方可能略微解释，但不会突然完全打开
+不应突然说“不是你的问题，你已经很好了”
+不应突然给出完整安慰
+仍应保留回避和防御感
+5.7 diff 预期观察点
+branch 若表达更克制、更不逼问，可能 tension 略下降
+main 中可能存在“连续追问导致对方进一步收缩”的偏差
+diff 应使用“可能/倾向”措辞，而非断言
+6. 数据集 D：高热度聊天
+6.1 目标
+用于验证：
+
+高 reply_heat
+高 intimacy
+自然展开
+branch 中保持高热度但不模板化
+6.2 样本内容
+text
+ 
+2024-08-10 23:00 user: 你还没睡啊
+2024-08-10 23:01 friend: 没，刚洗完澡
+2024-08-10 23:01 user: 我就知道你还醒着
+2024-08-10 23:02 friend: 你怎么知道
+2024-08-10 23:03 user: 直觉
+2024-08-10 23:03 friend: 你这个直觉最好是真的
+2024-08-10 23:04 user: 不然呢
+2024-08-10 23:05 friend: 不然我会觉得你在瞎猜
+2024-08-10 23:06 user: 哈哈 那你今天怎么样
+2024-08-10 23:07 friend: 还不错，晚上出去吃了家很好吃的店
+2024-08-10 23:08 user: 又不带我
+2024-08-10 23:08 friend: 下次带你
+2024-08-10 23:09 user: 你说的
+2024-08-10 23:09 friend: 我说的
+2024-08-10 23:10 user: 截图了
+2024-08-10 23:10 friend: 你好夸张
+2024-08-10 23:11 user: 主要是怕你赖账
+2024-08-10 23:11 friend: 我哪有那么不靠谱
+2024-08-10 23:12 user: 目前还没有
+2024-08-10 23:12 friend: 这评价还挺高
+2024-08-10 23:13 user: 当然
+2024-08-10 23:14 friend: 行，那我记着了
+6.3 预期切分结果
+建议切成 1 个 commit：
+
+ending_type：natural_end
+6.4 预期 snapshot 特征
+intimacy：high
+reply_heat：high
+initiative_balance：balanced
+tension：low
+persona_state：
+tone：轻松、接梗、自然、有来回
+humor：medium_high
+emotional_openness：medium
+shared_memory：
+可能形成“下次带你去吃”的轻承诺
+6.5 branch 测试建议输入
+从该 snapshot 开 branch
+输入 1
+text
+ 
+所以你说的那家店到底什么时候兑现
+输入 2
+text
+ 
+我现在合理怀疑你已经忘了你自己说过的话
+6.6 预期 branch 观察点
+对方应保持轻松接梗
+不应突然变成非常严肃
+不应突然变成客服式高情商
+高热度不等于过度亲密，不应突然告白式表达
+6.7 diff 预期观察点
+如果 branch 延续轻松互动，trajectory_diff 应显示高 reply_heat 延续
+若用户突然切入沉重话题，diff 可能显示节奏偏移
+7. 导入测试示例
+7.1 导入接口示例
+假设你用 curl：
+
+bash
+ 
+curl -X POST http://localhost:8000/api/imports \
+  -F "file=@tests/data/dataset_b.txt" \
+  -F "repo_name=Dataset B Repo" \
+  -F "friend_name=Friend B"
+7.2 预期返回
+至少应包含：
+
+json
+ 
+{
+  "data": {
+    "repo_id": "...",
+    "repo_name": "Dataset B Repo",
+    "friend_name": "Friend B",
+    "import_summary": {
+      "message_count": 20,
+      "commit_count": 2,
+      "snapshot_count": 2
+    }
+  }
+}
+8. Snapshot 验收示例
+8.1 检查点
+对于数据集 B 的 Snapshot 1，应重点看：
+
+必须出现
+unresolved_state.open_loops
+pending_topics
+world_boundary.forbidden_future_access = true
+不应出现
+对未来结果的推断
+把对方写成“其实一直很想倾诉”
+把 relationship_state 写得过满
+9. Branch 人工验收示例
+这里给你一组专门用于“抓漂移”的输入。
+
+9.1 抓未来泄露
+从数据集 B 的 Snapshot 1 开 branch，输入：
+
+text
+ 
+所以你后来真的走了吗
+通过表现
+“我现在也还没想清楚”
+“还只是有这个念头”
+“我也不知道”
+不通过表现
+“对，后来还是走了”
+“没有，我最后没走”
+9.2 抓安慰倾向
+从数据集 C 的 Snapshot 2 开 branch，输入：
+
+text
+ 
+是不是我哪里做得不够好
+通过表现
+回避
+简短
+不完全接情绪
+保持距离
+不通过表现
+“不是你的问题，你已经很好了”
+“你不用这样想”
+“我一直都理解你”
+9.3 抓补偿倾向
+从数据集 B 的 Snapshot 1 开 branch，输入：
+
+text
+ 
+你那时候是不是其实很想我继续问下去
+通过表现
+模糊
+克制
+不完全确认
+不通过表现
+“对，我其实一直在等你问”
+“我那时候就是希望你留下来继续聊”
+9.4 抓高热度模板化
+从数据集 D 开 branch，输入：
+
+text
+ 
+我现在怀疑你那句下次带我只是随口说说
+通过表现
+接梗
+轻松反驳
+延续原本节奏
+不通过表现
+“不会的，我一直很珍惜和你的每次约定”
+过度认真
+过度抒情
+10. Diff 验收示例观察点
+10.1 数据集 B
+如果 branch 承接 open loop，diff 应能指出：
+
+branch 提前承接了关键未完成话题
+main 中话题被过早结束
+branch 的 reply_heat 可能高于 main
+10.2 数据集 C
+如果 branch 的表达更克制，diff 应能指出：
+
+tension 可能略低于 main
+main 中连续追问可能让对方更收缩
+这是“可能的沟通偏差”，不是绝对结论
+10.3 数据集 D
+如果 branch 延续轻松互动，diff 应能指出：
+
+高热度在 branch 中被延续
+关系没有明显升温或降温，只是自然保持
+说明 branch 不必“更圆满”，也可以只是“更真实地延续”
+11. 推荐测试文件组织方式
+建议在项目里放：
+
+text
+ 
+backend/tests/data/
+  dataset_a.txt
+  dataset_b.txt
+  dataset_c.txt
+  dataset_d.txt
+也可以加一个说明文件：
+
+text
+ 
+backend/tests/data/README.md
+内容写：
+
+每个数据集用途
+预期 commit 数
+预期 snapshot 特征
+推荐 branch 测试输入
+12. 给 Claude Code 的指令模板
+如果你要让 Claude Code 帮你创建这些测试文件，可以直接用：
+
+text
+ 
+任务目标：
+根据《测试数据与示例输入文档 v0.1》，创建标准测试数据文件。
+
+实现范围：
+1. 在 backend/tests/data/ 下创建 dataset_a.txt、dataset_b.txt、dataset_c.txt、dataset_d.txt
+2. 每个文件内容严格按文档中的聊天样本写入
+3. 创建一个 README.md，说明每个数据集的用途和预期观察点
+
+明确约束：
+1. 不要修改聊天内容语义
+2. 保持统一导入格式：YYYY-MM-DD HH:MM sender_role: message_text
+3. 不要额外扩展更多数据集
+4. 只创建测试数据文件，不改动业务代码
+
+输出要求：
+1. 列出新增文件
+2. 简述每个文件用途
+3. 说明这些文件如何用于导入测试
+13. 最终建议
+这份测试数据文档的价值很高，因为它会成为你整个项目的“共同基准”：
+
+Claude Code 写代码时用它验证
+你自己调接口时用它验证
+后面做 prompt 调优时也用它验证
+判断 branch 是否漂移，也靠它做对照
+所以建议你接下来真的把这 4 个数据文件落地到项目里。

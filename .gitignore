@@ -1,0 +1,42 @@
+# Environments
+.env
+.env.*
+!.env.example
+.venv
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+
+# Node.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log
+yarn-error.log
+
+# Project specific
+data/
+!data/.keep
+backend/alembic/versions/*
+!backend/alembic/versions/.keep
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+

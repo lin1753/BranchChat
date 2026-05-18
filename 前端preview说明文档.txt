@@ -1,0 +1,337 @@
+文档正文
+md
+ 
+# Preview 原型说明文档
+
+## 项目概述
+
+这是一个“聊天关系世界线 / 分支时间线”交互原型，不是普通聊天页面。
+
+核心设计目标：
+
+1. 用一条固定横向主线（main timeline）表示主世界线
+2. 用一条固定纵向分支线（branch timeline）表示从某个时间点展开的平行分支
+3. 用户先在 main timeline 上浏览历史与未来节点
+4. 点击某个主线节点后，进入 branch-open 状态
+5. 在 branch-open 状态下，用户沿 branch timeline 浏览不同 topic
+6. 点击 branch topic 点后，在右侧固定 chat 区查看该 topic 的聊天记录，并继续进行平行时空对话
+
+---
+
+## 当前文件结构
+
+项目当前由 5 个文件组成：
+
+```txt
+preview/
+  main-only.html
+  branch-open.html
+  interactive-preview.html
+  style.css
+  timeline-scroll.js
+1. main-only.html
+作用：
+
+展示只有主线（main timeline）的静态预览
+用于验证主线固定贯穿屏幕、节点横向流动的视觉结构
+特点：
+
+没有 branch 展开
+没有右侧 chat 区
+主要用于验证 main timeline 的基础视觉和横向滚动逻辑
+2. branch-open.html
+作用：
+
+展示 branch 已经展开后的静态预览
+用于验证 main + branch 同时存在时的布局结构
+特点：
+
+main timeline 已上移
+branch timeline 已展开
+左上显示交点日期
+右侧 chat 区已存在
+用于静态检查 branch-open 状态的布局是否正确
+3. interactive-preview.html
+作用：
+
+这是当前最重要的交互预览文件
+用于验证 main-only → branch-open 的过渡动画和交互逻辑
+包含：
+
+点击主线节点开启 branch
+main timeline 上移
+选中点移动到 branch 锚点
+branch timeline 出现
+点击 branch topic 点切换右侧摘要和 chat 内容
+main timeline 横向滚动
+branch timeline 纵向滚动
+后续大多数交互优化都应优先在这个文件中完成。
+
+4. style.css
+作用：
+
+全部视觉样式定义
+包括 main timeline、branch timeline、交点、topic 点、chat 区、动画过渡等
+注意：
+
+当前项目的结构规则高度依赖 CSS
+修改时必须遵守本文档中的“不变规则”
+不要为了局部优化破坏整体布局关系
+5. timeline-scroll.js
+作用：
+
+处理时间线滚动交互
+main timeline：横向滚动
+branch timeline：纵向滚动
+注意：
+
+这里只负责滚动行为
+不要把复杂业务状态过多堆进这个文件
+如果后续迁移到 React，滚动逻辑应拆分为 hooks 或组件内部逻辑
+当前已经确认的设计规则（不可破坏）
+以下规则已经由设计者确认，请后续修改时严格遵守，不要擅自改变。
+
+A. Main timeline 规则
+main timeline 是一条固定横线
+main timeline 必须贯穿屏幕左右
+main timeline 本身不移动，移动的是节点
+main timeline 节点沿横向流动
+节点可以从屏幕左边缘进入，也可以从右边缘离开
+main-only 状态下，节点下方显示日期和简要描述
+branch-open 状态下，main timeline 节点标签隐藏，只保留光球
+B. Branch timeline 规则
+branch timeline 是一条固定竖线
+branch timeline 必须贯穿屏幕上下
+branch timeline 本身不移动，移动的是节点
+branch topic 沿纵向流动
+topic 可以从屏幕上边缘出现，也可以从屏幕下边缘消失
+branch timeline 的交点位于主线选中节点处
+branch timeline 与 main timeline 的交点是整个布局的核心锚点
+C. Branch topic 信息层级规则
+交点之上：
+
+topic 只显示光球
+不显示时间
+不显示摘要
+交点之下：
+
+topic 显示光球
+显示时间
+不在 branch 线旁显示摘要
+topic 穿越交点时：
+
+上下状态要平滑切换
+不是硬切换
+应使用 opacity / transform / scale 等动画进行过渡
+D. 摘要与 chat 区规则
+摘要不显示在 branch 线旁边
+摘要只显示在右侧 chat 区域上方
+摘要字体较小，作为 context 信息
+摘要不应占用过大空间
+右侧大部分空间必须留给 chat 区
+E. Chat 区规则
+chat 区固定在右侧
+chat 区不跟随 branch timeline 滚动
+branch timeline 滚动时，chat 区位置保持不变
+只有点击 branch topic 点时，才更新 chat 内容
+滚动 branch timeline 不应自动切换 chat 内容（当前版本采用点击驱动，而非滚动驱动）
+用户可以在当前 topic 下继续输入消息，模拟平行时空对话
+F. 交互规则
+点击 main timeline 的选中节点后，进入 branch-open 状态
+进入 branch-open 状态时：
+main timeline 上移
+选中点移动到 branch 锚点
+左侧历史节点淡出
+branch timeline 出现
+点击 branch topic 点后：
+右侧摘要更新
+右侧 chat 内容更新
+不允许因为局部优化破坏上述主流程
+当前版本的产品判断
+当前版本已经完成了“结构正确的设计初稿”，可以用于验证以下核心概念：
+
+main 与 branch 的世界线关系是否成立
+两线交点是否成立
+topic 的上下信息层级变化是否成立
+摘要与 chat 的空间分配是否合理
+用户是否能理解“点击 topic 进入平行时空对话”的逻辑
+当前版本的重点已经从“搭结构”进入“精修交互与视觉”。
+
+后续优化方向
+后续优化请优先按以下顺序进行，不要一次性大改全部结构。
+
+第一优先级：动效精修
+目标：
+让世界线流动感更自然，而不是普通列表滚动。
+
+建议优化项：
+
+branch topic 穿越交点时的过渡动画
+
+opacity
+translate
+scale
+可选 blur
+更自然的 easing
+active topic 的视觉高亮
+
+光球 glow
+尺寸微变化
+时间文字高亮
+交点附近的聚焦感
+
+交点附近线条或节点可略微增强亮度
+强化“进入分支宇宙”的感觉
+注意：
+
+动效优化不能改变布局结构
+不能把摘要重新放回 branch 线旁边
+不能让 chat 区跟着滚动
+第二优先级：视觉系统统一
+目标：
+让 main / branch / chat 三部分看起来属于同一套设计语言。
+
+建议优化项：
+
+main 线与 branch 线的材质统一
+普通节点 / 激活节点 / 上方节点的视觉层级统一
+chat 面板、摘要、输入框的间距与圆角统一
+颜色系统统一（主线、分支线、节点 halo、选中态）
+第三优先级：数据结构化
+目标：
+为后续 React / Next 重构做准备。
+
+建议抽象的数据结构：
+
+ts
+ 
+type MainNode = {
+  id: string
+  date: string
+  title: string
+  x: number
+  branchId?: string
+}
+
+type BranchTopic = {
+  id: string
+  branchId: string
+  time: string
+  y: number
+  summary: string
+  messages: Message[]
+}
+
+type Message = {
+  id: string
+  role: "user" | "friend" | "assistant"
+  text: string
+}
+
+type UIState = {
+  mode: "main-only" | "branch-open"
+  selectedMainNodeId: string | null
+  activeBranchTopicId: string | null
+}
+第四优先级：React / Next 迁移
+目标：
+把当前静态原型迁移成组件化、数据驱动的正式前端结构。
+
+建议拆分组件：
+
+MainTimeline
+BranchTimeline
+BranchTopicNode
+BranchChatPanel
+TopSummary
+PreviewToolbar
+迁移要求：
+
+保持当前视觉和交互逻辑不变
+不要在迁移过程中重做设计
+先忠实复刻，再做增强
+与 Claude 协作时的要求
+今后每次迭代，请 Claude 严格遵守以下工作方式：
+
+1. 先遵守不变规则
+不要擅自修改以下内容：
+
+main 线固定横向贯穿屏幕
+branch 线固定纵向贯穿屏幕
+交点上方 topic 只有光球
+交点下方 topic 只显示时间
+摘要只在右侧 chat 区域上方
+chat 区固定，不跟随 branch 滚动
+只有点击 topic 点才切换 chat 内容
+2. 单次只优化一个主题
+例如：
+
+只优化动效
+只优化视觉
+只做 React 化
+只做数据结构化
+不要在一次修改中同时改布局、动效、交互规则。
+
+3. 输出代码时的要求
+请 Claude 在输出时遵守：
+
+先简述本次改动点
+明确说明是否改变了布局结构
+如果没有必要，不要改动无关文件
+直接输出完整可替换代码
+不要省略关键代码
+推荐给 Claude 的标准提示词模板
+txt
+ 
+先不要改整体结构，以下规则是固定不变的：
+
+1. main 线是固定横线，贯穿屏幕，节点左右流动
+2. branch 线是固定竖线，贯穿屏幕，节点上下流动
+3. branch 交点上方 topic 只有光球，无文字
+4. branch 交点下方 topic 只显示时间，不显示摘要
+5. 摘要只显示在右侧 chat 区域上方
+6. chat 区固定，不跟随 branch 滚动
+7. 只有点击 topic 点才切换 chat 内容
+
+本次只优化：
+（在这里写本次任务）
+
+输出要求：
+1. 先简述改动点
+2. 不要改变整体结构
+3. 直接输出完整可替换代码
+4. 不要省略代码
+当前阶段建议
+当前阶段最推荐的下一步不是继续堆静态 HTML，而是：
+
+先做动效精修
+然后做 React / Next 组件化重构
+再做多 topic / 多 branch 扩展
+这样能最大程度保留当前已经验证正确的结构。
+
+ 
+---
+
+# 我对这份文档的建议用法
+
+你可以这样用：
+
+## 用法 1：直接发给 Claude
+把这份文档和当前 5 个文件一起给 Claude，然后说：
+
+> 请先阅读 `CLAUDE_HANDOFF.md`，严格遵守其中的不变规则，再执行本次优化任务。
+
+---
+
+## 用法 2：放在项目目录里
+例如：
+
+```txt
+preview/
+  CLAUDE_HANDOFF.md
+  main-only.html
+  branch-open.html
+  interactive-preview.html
+  style.css
+  timeline-scroll.js
+这样以后无论谁接手，都先看文档。

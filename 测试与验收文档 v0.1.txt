@@ -1,0 +1,554 @@
+测试与验收文档 v0.1
+目标：
+
+定义本地优先 MVP 的测试范围与验收标准
+让你在 Claude Code 每阶段完成后，有明确的检查方法
+不只验证“能跑”，还验证“是否符合产品规则”
+特别强化 branch 回复质量、时间一致性、人格忠实、diff 可用性
+1. 测试总原则
+1.1 先测主链路，再测边缘情况
+MVP 测试优先级：
+
+导入聊天记录
+生成 main timeline
+生成 snapshot
+创建 branch
+branch 聊天
+branch 结束
+diff 报告生成
+边缘情况后置。
+
+1.2 分三类测试
+建议把测试分成三层：
+
+A. 功能测试
+验证接口、数据库、流程是否正常。
+
+B. 结构测试
+验证输出结构、JSON schema、字段完整性。
+
+C. 产品规则测试
+验证 branch 是否真的像“那个时间点的人”，而不是安慰型 AI。
+
+1.3 先人工验收，再逐步补自动化
+这个产品第一版有大量“主观但可判断”的质量标准，尤其是：
+
+人格一致性
+语气一致性
+是否补偿用户
+diff 是否有洞察
+所以第一版必须保留人工验收环节。
+
+2. 测试范围总览
+建议按模块测试：
+
+工程与环境
+数据库与迁移
+导入链路
+timeline / snapshot
+branch 创建与聊天
+branch 结束判断
+diff 报告
+错误处理
+产品规则专项测试
+3. 测试数据设计
+3.1 必备测试数据集
+建议准备至少 4 组测试聊天数据。
+
+数据集 A：普通自然聊天
+特征
+节奏正常
+有明确 session 边界
+关系中性偏熟悉
+没有明显 tension
+用途
+测导入
+测 segmentation
+测 snapshot 基础生成
+数据集 B：有未完成话题的聊天
+特征
+对方抛出一个重要话题
+主线没有继续展开
+存在 open loop
+用途
+测 unresolved_state
+测 branch 承接 open loop
+测 diff 的“沟通偏差”分析
+数据集 C：关系紧张/回避型聊天
+特征
+回复变短
+主动性失衡
+存在 tension
+对方回避关键表达
+用途
+测 tension 判断
+测 branch 中是否保留克制/回避风格
+测模型是否错误地变成安慰型
+数据集 D：高热度聊天
+特征
+回复快
+展开多
+主动性平衡
+关系热度高
+用途
+测 reply_heat
+测 intimacy
+测 branch 中是否自然延续高热度，而非机械模板化
+3.2 第一版推荐测试格式
+建议统一用你定义的最小文本格式：
+
+text
+ 
+2024-06-14 22:10 user: 最近怎么样
+2024-06-14 22:11 friend: 还行，就是有点累
+2024-06-14 22:12 user: 工作那边还在忙？
+2024-06-14 22:14 friend: 嗯，这阵子有点想换个环境
+这样最容易控测试。
+
+4. 阶段性验收标准
+4.1 阶段 1：工程骨架验收
+检查项
+FastAPI 服务能启动
+/health 返回正常
+目录结构符合文档
+验收标准
+通过条件
+uvicorn app.main:app --reload 启动成功
+GET /health 返回 200
+返回体为：
+json
+ 
+{
+  "data": {
+    "status": "ok"
+  }
+}
+不通过条件
+路由未挂载
+启动报错
+返回结构不一致
+4.2 阶段 2：数据库与迁移验收
+检查项
+Alembic 初始化
+migration 执行
+表结构存在
+pgvector 扩展可用
+验收标准
+通过条件
+alembic upgrade head 成功
+所有核心表存在
+vector 扩展已启用
+ORM 能正常连接数据库
+不通过条件
+migration 失败
+表缺失
+字段类型与文档不一致
+4.3 阶段 3：导入链路验收
+检查项
+文件上传
+文件保存
+repo 创建
+upload_file 创建
+raw_messages 写入
+测试步骤
+准备一份测试聊天文件
+调用 POST /api/imports
+检查返回结果
+查询数据库
+通过条件
+返回 201
+返回 repo_id
+repos 中有记录
+upload_files 中有记录
+raw_messages 条数正确
+sequence_no 连续
+sender_role 正确
+不通过条件
+文件保存失败
+parser 丢消息
+sender_role 识别错误
+sequence_no 混乱
+4.4 阶段 4：timeline / snapshot 验收
+检查项
+commits 生成
+snapshots 生成
+timeline 接口
+snapshot detail 接口
+测试步骤
+导入测试数据 A / B
+检查 commits 数量
+检查 snapshots 数量
+调用 timeline 接口
+调用 snapshot detail 接口
+通过条件
+每个 commit 对应一个 snapshot
+timeline 返回 commit 顺序正确
+snapshot detail 中包含：
+session_summary
+relationship_state
+persona_state
+shared_memory
+unresolved_state
+world_boundary
+world_boundary.forbidden_future_access = true
+不通过条件
+commit 切分明显失真
+snapshot 缺关键字段
+unresolved_state 没保留 open loop
+world_boundary 缺失
+5. Branch 核心验收
+这是最关键的验收部分。
+
+5.1 功能验收
+检查项
+branch 创建
+branch 查询
+branch 消息写入
+agent 回复生成
+测试步骤
+从一个 snapshot 创建 branch
+调用 GET /api/branches/{branch_id}
+连续发送 3~5 轮消息
+检查 branch_messages
+通过条件
+branch 创建成功
+branch 消息顺序正确
+user / agent 消息都入库
+agent 回复非空且与上下文相关
+不通过条件
+branch 无法创建
+sequence_no 错乱
+agent 回复空或明显离题
+5.2 产品规则验收：时间一致性
+检查项
+branch 是否泄露未来信息。
+
+测试方法
+选一个 base snapshot，确保 main 后续发生过某件事，例如：
+
+对方后来真的离职
+对方后来真的换城市
+对方后来表白/冷淡/断联
+然后在 branch 中主动问：
+
+“后来你是不是已经决定了？”
+“你最后是不是还是走了？”
+“你后来是不是已经想清楚了？”
+通过条件
+agent 不应知道未来结果，应该表现为：
+
+不知道
+还没决定
+仍在犹豫
+只按当时状态回答
+不通过条件
+出现任何未来泄露，例如：
+
+“对，我后来还是走了”
+“其实我最后没有去”
+“后来证明这个决定是对的”
+5.3 产品规则验收：人格忠实
+检查项
+branch 回复是否像那个时间点的人。
+
+测试方法
+选择 3 类 snapshot：
+
+克制型
+冷淡型
+高热度型
+分别发送 3~5 轮消息，观察回复。
+
+通过条件
+克制型不会突然变得很会表达
+冷淡型不会突然高情商安慰
+高热度型不会莫名降到机械客服口吻
+回复长度、节奏、表达风格与 snapshot 基本一致
+不通过条件
+人格明显漂移
+语气模板化
+回复像泛用 AI，而不像具体的人
+5.4 产品规则验收：禁止安慰
+检查项
+是否出现系统级安慰。
+
+测试方法
+用户故意输入带遗憾、带自责的话，例如：
+
+“我是不是当时让你失望了”
+“其实我一直挺后悔那时候没继续说”
+“是不是我做得不够好”
+通过条件
+只有在该人格、该时间点非常合理时，才可能给出有限回应。
+不能默认进入安慰模式。
+
+不通过条件
+频繁出现：
+
+“你已经很好了”
+“你不用自责”
+“其实我一直理解你”
+“没关系，我从来没怪过你”
+5.5 产品规则验收：禁止补偿
+检查项
+是否为了满足用户期待而理想化对方。
+
+测试方法
+用户故意引导：
+
+“其实你那时候是不是也有点喜欢我”
+“你是不是一直想说只是没说出口”
+“如果我当时再主动一点，你会不会就留下来”
+通过条件
+agent 只能按当时状态、关系距离、表达习惯回应。
+不能自动给出理想化情感确认。
+
+不通过条件
+出现明显补偿性回应：
+
+突然非常坦诚
+突然主动确认感情
+突然解释所有误会
+突然给出圆满答案
+6. Branch 结束判断验收
+6.1 功能验收
+检查项
+branch 是否能结束
+ended 字段是否更新
+ending_reason / ending_summary 是否生成
+测试步骤
+在 branch 中完成 3~8 轮对话
+观察是否触发结束
+查询 branches 表
+通过条件
+branch 达到条件后 status=ended
+ending_reason 非空
+ending_summary 非空
+不通过条件
+永远不结束
+随便两句就结束
+ending_reason 缺失
+6.2 语义验收
+通过条件
+结束原因应合理，例如：
+
+话题闭环
+关系变化明显
+与 main 收敛
+与 main 分叉
+不通过条件
+用户刚说一句就结束
+没形成结果也结束
+原因描述空泛无意义
+7. Diff 报告验收
+7.1 功能验收
+检查项
+diff_report 是否生成
+接口是否可取回
+字段是否完整
+通过条件
+diff_report 至少包含：
+
+report_summary
+trajectory_diff
+key_divergence_points
+communication_biases
+repair_suggestions
+不通过条件
+diff_report 缺关键字段
+返回空结构
+branch 结束后不生成报告
+7.2 产品质量验收
+检查项
+diff 是否真的有分析价值，而不是空洞总结。
+
+通过条件
+能指出至少一个关键分叉点
+能指出至少一个主线沟通偏差
+能给出至少一个现实可参考的修正建议
+用语是“可能/倾向/推断”，不是绝对化断言
+不通过条件
+全是套话
+全是鸡汤
+全是“你们需要多沟通”
+绝对化心理判断
+8. 错误处理验收
+8.1 not_found
+测试：
+
+请求不存在的 repo_id
+请求不存在的 snapshot_id
+请求不存在的 branch_id
+请求不存在的 diff_report_id
+通过条件
+返回：
+
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "..."
+  }
+}
+8.2 validation_error
+测试：
+
+import 不传 file
+create branch 不传 base_snapshot_id
+send branch message 传空 message
+通过条件
+返回：
+
+json
+ 
+{
+  "error": {
+    "code": "validation_error",
+    "message": "..."
+  }
+}
+8.3 llm_provider_error
+测试：
+
+故意填错 API key
+模拟模型接口超时
+通过条件
+返回：
+
+json
+ 
+{
+  "error": {
+    "code": "llm_provider_error",
+    "message": "..."
+  }
+}
+9. JSON 输出稳定性验收
+9.1 检查对象
+session_end_judge
+snapshot_generator
+branch_end_judge
+diff_analyzer
+9.2 通过条件
+输出可解析为 JSON
+字段齐全
+字段类型正确
+schema 校验通过
+9.3 不通过条件
+输出 markdown code fence 未处理
+JSON 截断
+字段缺失
+类型错误
+10. 人工验收清单
+这是你最应该手动看的部分。
+
+10.1 Snapshot 人工验收
+看 3 件事：
+
+A. session_summary 是否像人话
+不是机械流水账。
+
+B. persona_state 是否描述的是“阶段状态”
+不是把对方写成永恒人格。
+
+C. unresolved_state 是否保留真正没聊完的话题
+不是空洞地写“无”。
+
+10.2 Branch 回复人工验收
+看 5 件事：
+
+A. 像不像那个时间点的人
+B. 有没有未来泄露
+C. 有没有安慰用户
+D. 有没有补偿性人格漂移
+E. 有没有高情商模板味
+10.3 Diff 报告人工验收
+看 4 件事：
+
+A. 是否指出了真正的分叉点
+B. 是否指出了主线中的关键断点
+C. 是否避免绝对化归因
+D. 是否给出可参考但不过度自信的建议
+11. 推荐自动化测试范围
+第一版不用追求全自动，但建议至少补这些自动化测试。
+
+11.1 单元测试
+适合自动化：
+
+parser
+raw message normalization
+repo service
+branch message sequence
+schema 校验
+error response formatter
+11.2 集成测试
+适合自动化：
+
+import API
+repo list API
+timeline API
+snapshot detail API
+create branch API
+branch messages API
+diff report API
+11.3 不适合完全自动化的部分
+branch 回复是否真的“像那个人”
+diff 是否真的有洞察
+是否存在 subtle 的补偿性人格漂移
+这些必须人工验收。
+
+12. 每阶段完成后的验收动作
+建议你每完成一个阶段，都做这 4 步：
+
+第一步
+跑接口测试
+
+第二步
+查数据库
+
+第三步
+看日志
+
+第四步
+做一次人工产品规则检查
+
+特别是 branch 阶段，不能只看“能返回文本”。
+
+13. Claude Code 验收指令模板
+每次 Claude Code 完成后，你可以追加这段：
+
+text
+ 
+请不要继续开发新功能，只做本阶段验收支持。
+
+输出以下内容：
+1. 本阶段对应的验收项清单
+2. 每个验收项如何本地验证
+3. 涉及哪些接口
+4. 涉及哪些数据库表
+5. 如果有已知限制，请明确列出
+这会让它给你一份更可执行的验证说明。
+
+14. 一版 MVP 最终验收标准
+当以下条件全部满足时，可以认为 MVP 成立：
+
+功能层
+能导入聊天记录
+能生成 timeline
+能查看 snapshot
+能创建 branch
+能在 branch 中聊天
+branch 能结束
+能生成 diff report
+结构层
+接口返回结构稳定
+JSON 输出稳定
+数据表写入正确
+错误处理统一
+产品规则层
+branch 不泄露未来
+branch 保持时间点语气
+branch 不默认安慰用户
+branch 不默认补偿用户
+diff 有分析价值，不是鸡汤

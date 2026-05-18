@@ -1,0 +1,893 @@
+下面是可直接开工的 SQLAlchemy 模型草稿 + Alembic 初始化方案。
+目标是：
+
+对应你当前 MVP 的数据库设计
+适配 Python + FastAPI + PostgreSQL + pgvector
+保持结构清晰，方便后续扩展
+尽量避免第一版过度设计
+我会给你：
+
+推荐目录结构
+SQLAlchemy 基础配置
+ORM 模型草稿
+Pydantic / Schema 建议
+Alembic 初始化方案
+第一版迁移顺序
+本地启动建议
+1. 推荐目录结构
+建议后端目录先这样组织：
+
+text
+ 
+backend/
+  app/
+    api/
+    core/
+    db/
+      base.py
+      session.py
+    models/
+      __init__.py
+      repo.py
+      upload_file.py
+      raw_message.py
+      commit.py
+      snapshot.py
+      branch.py
+      branch_message.py
+      diff_report.py
+      memory_chunk.py
+      embedding.py
+      job.py
+    schemas/
+    services/
+    pipelines/
+    prompts/
+    main.py
+  alembic/
+    versions/
+  alembic.ini
+  requirements.txt
+如果你想更快，也可以先把所有模型放在一个 models.py，但我建议从一开始就拆文件。
+
+2. SQLAlchemy 基础配置
+建议使用：
+
+SQLAlchemy 2.x
+psycopg 3 或 psycopg2
+Alembic
+pgvector-python
+2.1 requirements 建议
+txt
+ 
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+psycopg[binary]
+pydantic
+pydantic-settings
+pgvector
+python-multipart
+如果你暂时用 Pydantic v2，这套没问题。
+
+2.2 app/db/base.py
+python
+ 
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    pass
+2.3 app/db/session.py
+python
+ 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from app.core.config import settings
+
+engine = create_engine(
+    settings.DATABASE_URL,
+    future=True,
+    echo=settings.SQL_ECHO,
+)
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+    future=True,
+)
+2.4 app/core/config.py
+python
+ 
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/memory_branch"
+    SQL_ECHO: bool = False
+
+    model_config = SettingsConfigDict(env_file=".env")
+
+
+settings = Settings()
+3. ORM 模型草稿
+下面按你当前设计给出模型。
+
+3.1 通用建议
+UUID 主键
+统一使用：
+
+Python 侧 uuid.uuid4
+PostgreSQL 侧存 UUID
+时间字段
+统一使用：
+
+DateTime(timezone=True)
+JSONB
+使用：
+
+sqlalchemy.dialects.postgresql.JSONB
+向量
+使用：
+
+pgvector.sqlalchemy.Vector
+3.2 app/models/repo.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, Text
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class Repo(Base):
+    __tablename__ = "repos"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    friend_name: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_type: Mapped[str] = mapped_column(Text, nullable=False, default="imported_chat")
+    default_branch_name: Mapped[str] = mapped_column(Text, nullable=False, default="main")
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="active")
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    upload_files = relationship("UploadFile", back_populates="repo", cascade="all, delete-orphan")
+    raw_messages = relationship("RawMessage", back_populates="repo", cascade="all, delete-orphan")
+    commits = relationship("Commit", back_populates="repo", cascade="all, delete-orphan")
+    snapshots = relationship("Snapshot", back_populates="repo", cascade="all, delete-orphan")
+    branches = relationship("Branch", back_populates="repo", cascade="all, delete-orphan")
+    diff_reports = relationship("DiffReport", back_populates="repo", cascade="all, delete-orphan")
+    memory_chunks = relationship("MemoryChunk", back_populates="repo", cascade="all, delete-orphan")
+    jobs = relationship("Job", back_populates="repo", cascade="all, delete-orphan")
+3.3 app/models/upload_file.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, BigInteger, Text
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class UploadFile(Base):
+    __tablename__ = "upload_files"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+
+    original_filename: Mapped[str] = mapped_column(Text, nullable=False)
+    file_path: Mapped[str] = mapped_column(Text, nullable=False)
+    file_type: Mapped[str] = mapped_column(Text, nullable=False)
+    file_size: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    checksum: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parse_status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
+    parse_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="upload_files")
+3.4 app/models/raw_message.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, Text, Index
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class RawMessage(Base):
+    __tablename__ = "raw_messages"
+    __table_args__ = (
+        Index("uq_raw_messages_repo_sequence", "repo_id", "sequence_no", unique=True),
+        Index("idx_raw_messages_repo_sent_at", "repo_id", "sent_at"),
+        Index("idx_raw_messages_repo_sender", "repo_id", "sender_role"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+
+    sender_role: Mapped[str] = mapped_column(Text, nullable=False)
+    sender_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    message_text: Mapped[str] = mapped_column(Text, nullable=False)
+    message_type: Mapped[str] = mapped_column(Text, nullable=False, default="text")
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    sequence_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    source_meta: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="raw_messages")
+3.5 app/models/commit.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, Text, Index
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class Commit(Base):
+    __tablename__ = "commits"
+    __table_args__ = (
+        Index("uq_commits_repo_branch_index", "repo_id", "branch_name", "commit_index", unique=True),
+        Index("idx_commits_repo_branch_time", "repo_id", "branch_name", "timestamp_start", "timestamp_end"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+    branch_name: Mapped[str] = mapped_column(Text, nullable=False, default="main")
+    parent_commit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("commits.id", ondelete="SET NULL"), nullable=True)
+
+    commit_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    start_message_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("raw_messages.id", ondelete="RESTRICT"), nullable=False)
+    end_message_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("raw_messages.id", ondelete="RESTRICT"), nullable=False)
+
+    timestamp_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    timestamp_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ending_type: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    meta: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="commits")
+    snapshot = relationship("Snapshot", back_populates="commit", uselist=False)
+3.6 app/models/snapshot.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Text, Index
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class Snapshot(Base):
+    __tablename__ = "snapshots"
+    __table_args__ = (
+        Index("idx_snapshots_repo_branch_time", "repo_id", "branch_name", "timestamp_end"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+    commit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("commits.id", ondelete="CASCADE"), nullable=False, unique=True)
+
+    branch_name: Mapped[str] = mapped_column(Text, nullable=False, default="main")
+    timestamp_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    timestamp_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    source_type: Mapped[str] = mapped_column(Text, nullable=False, default="real_chat")
+
+    session_summary: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    relationship_state: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    persona_state: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    shared_memory: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    unresolved_state: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    world_boundary: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    evidence_refs: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="snapshots")
+    commit = relationship("Commit", back_populates="snapshot")
+    branches = relationship("Branch", back_populates="base_snapshot")
+3.7 app/models/branch.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Text, Index
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class Branch(Base):
+    __tablename__ = "branches"
+    __table_args__ = (
+        Index("uq_branches_repo_name", "repo_id", "name", unique=True),
+        Index("idx_branches_repo_status", "repo_id", "status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+
+    base_snapshot_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("snapshots.id", ondelete="RESTRICT"), nullable=False)
+    base_commit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("commits.id", ondelete="RESTRICT"), nullable=False)
+
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="active")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ending_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ending_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    meta: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    repo = relationship("Repo", back_populates="branches")
+    base_snapshot = relationship("Snapshot", back_populates="branches")
+    messages = relationship("BranchMessage", back_populates="branch", cascade="all, delete-orphan")
+    diff_report = relationship("DiffReport", back_populates="branch", uselist=False)
+3.8 app/models/branch_message.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, Text, Index
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class BranchMessage(Base):
+    __tablename__ = "branch_messages"
+    __table_args__ = (
+        Index("uq_branch_messages_branch_sequence", "branch_id", "sequence_no", unique=True),
+        Index("idx_branch_messages_branch_sent_at", "branch_id", "sent_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    branch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+
+    sender_role: Mapped[str] = mapped_column(Text, nullable=False)
+    message_text: Mapped[str] = mapped_column(Text, nullable=False)
+    sequence_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    meta: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    branch = relationship("Branch", back_populates="messages")
+3.9 app/models/diff_report.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Text
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class DiffReport(Base):
+    __tablename__ = "diff_reports"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+    branch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, unique=True)
+    base_snapshot_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("snapshots.id", ondelete="RESTRICT"), nullable=False)
+
+    report_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    trajectory_diff: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    key_divergence_points: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    communication_biases: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    repair_suggestions: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    full_report: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="diff_reports")
+    branch = relationship("Branch", back_populates="diff_report")
+3.10 app/models/memory_chunk.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Text, Index
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class MemoryChunk(Base):
+    __tablename__ = "memory_chunks"
+    __table_args__ = (
+        Index("idx_memory_chunks_repo_source", "repo_id", "source_type"),
+        Index("idx_memory_chunks_repo_branch_scope", "repo_id", "branch_scope"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    repo_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=False)
+
+    source_type: Mapped[str] = mapped_column(Text, nullable=False)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    branch_scope: Mapped[str] = mapped_column(Text, nullable=False, default="main")
+    valid_until_commit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("commits.id", ondelete="SET NULL"), nullable=True)
+
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    meta: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="memory_chunks")
+    embedding = relationship("Embedding", back_populates="memory_chunk", uselist=False, cascade="all, delete-orphan")
+3.11 app/models/embedding.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class Embedding(Base):
+    __tablename__ = "embeddings"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    memory_chunk_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("memory_chunks.id", ondelete="CASCADE"), nullable=False, unique=True)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(1536), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    memory_chunk = relationship("MemoryChunk", back_populates="embedding")
+注意：1536 只是示例维度，你后面如果换 embedding 模型要同步改。
+
+3.12 app/models/job.py
+python
+ 
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Text
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.base import Base
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    job_type: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
+
+    repo_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("repos.id", ondelete="CASCADE"), nullable=True)
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("branches.id", ondelete="CASCADE"), nullable=True)
+
+    payload: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    result: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    repo = relationship("Repo", back_populates="jobs")
+3.13 app/models/__init__.py
+这个文件要导入所有模型，给 Alembic 自动发现用。
+
+python
+ 
+from app.models.repo import Repo
+from app.models.upload_file import UploadFile
+from app.models.raw_message import RawMessage
+from app.models.commit import Commit
+from app.models.snapshot import Snapshot
+from app.models.branch import Branch
+from app.models.branch_message import BranchMessage
+from app.models.diff_report import DiffReport
+from app.models.memory_chunk import MemoryChunk
+from app.models.embedding import Embedding
+from app.models.job import Job
+
+__all__ = [
+    "Repo",
+    "UploadFile",
+    "RawMessage",
+    "Commit",
+    "Snapshot",
+    "Branch",
+    "BranchMessage",
+    "DiffReport",
+    "MemoryChunk",
+    "Embedding",
+    "Job",
+]
+4. Pydantic / Schema 建议
+虽然数据库里很多字段用 JSONB，但应用层一定要有 schema。
+
+建议先建这些 schema：
+
+SessionSummarySchema
+RelationshipStateSchema
+PersonaStateSchema
+SharedMemorySchema
+UnresolvedStateSchema
+WorldBoundarySchema
+EvidenceRefsSchema
+DiffReportSchema
+例如：
+
+app/schemas/snapshot.py
+python
+ 
+from pydantic import BaseModel, Field
+
+
+class RelationshipStateSchema(BaseModel):
+    intimacy: str | None = None
+    initiative_balance: str | None = None
+    tension: str | None = None
+    reply_heat: str | None = None
+
+    intimacy_score: float | None = None
+    initiative_balance_score: float | None = None
+    tension_score: float | None = None
+    reply_heat_score: float | None = None
+
+
+class PersonaStateSchema(BaseModel):
+    tone: list[str] = Field(default_factory=list)
+    response_style: dict = Field(default_factory=dict)
+    notable_patterns: list[str] = Field(default_factory=list)
+
+
+class SharedMemorySchema(BaseModel):
+    known_facts: list[str] = Field(default_factory=list)
+    shared_topics: list[str] = Field(default_factory=list)
+    inside_jokes_or_patterns: list[str] = Field(default_factory=list)
+    important_past_events: list[str] = Field(default_factory=list)
+
+
+class UnresolvedStateSchema(BaseModel):
+    open_loops: list[str] = Field(default_factory=list)
+    latent_tensions: list[str] = Field(default_factory=list)
+    pending_topics: list[str] = Field(default_factory=list)
+    ending_type: str | None = None
+这样后面：
+
+prompt 输出校验
+API 返回结构
+前端类型对齐
+都会轻松很多。
+
+5. Alembic 初始化方案
+5.1 初始化命令
+在 backend/ 目录下：
+
+bash
+ 
+alembic init alembic
+这会生成：
+
+alembic.ini
+alembic/env.py
+alembic/versions/
+5.2 修改 alembic.ini
+找到：
+
+ini
+ 
+sqlalchemy.url = driver://user:pass@localhost/dbname
+改成占位即可，真正连接建议从代码里读：
+
+ini
+ 
+sqlalchemy.url = postgresql+psycopg://postgres:postgres@localhost:5432/memory_branch
+5.3 修改 alembic/env.py
+关键是让 Alembic 认识你的 metadata。
+
+python
+ 
+from logging.config import fileConfig
+
+from sqlalchemy import engine_from_config
+from sqlalchemy import pool
+
+from alembic import context
+
+from app.core.config import settings
+from app.db.base import Base
+from app.models import *  # noqa
+
+config = context.config
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+target_metadata = Base.metadata
+
+
+def run_migrations_offline() -> None:
+    url = config.get_main_option("sqlalchemy.url")
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        compare_type=True,
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online() -> None:
+    connectable = engine_from_config(
+        config.get_section(config.config_ini_section, {}),
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+
+    with connectable.connect() as connection:
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+run_migrations_offline()
+run_migrations_online()
+5.4 pgvector 扩展初始化
+Alembic 自动建表前，Postgres 里需要启用扩展：
+
+sql
+ 
+CREATE EXTENSION IF NOT EXISTS vector;
+你有两种做法：
+
+做法 A：手动执行一次
+最简单。
+
+做法 B：写进第一条 migration
+更规范。
+
+我建议写进 migration。
+
+6. 第一条 Alembic migration 建议
+6.1 生成初始迁移
+bash
+ 
+alembic revision --autogenerate -m "init core tables"
+但注意：
+
+pgvector 扩展通常不会自动生成
+某些索引或 server default 可能需要手调
+所以你生成后要手动检查 migration 文件。
+
+6.2 推荐第一条 migration 结构
+第一条 migration 里建议：
+
+创建 vector 扩展
+创建所有核心表
+创建索引
+不要一开始加太复杂的 GIN / ivfflat 向量索引
+示例：
+
+python
+ 
+from alembic import op
+import sqlalchemy as sa
+from pgvector.sqlalchemy import Vector
+from sqlalchemy.dialects import postgresql
+
+revision = "0001_init"
+down_revision = None
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.execute("CREATE EXTENSION IF NOT EXISTS vector")
+
+    op.create_table(
+        "repos",
+        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, nullable=False),
+        sa.Column("name", sa.Text(), nullable=False),
+        sa.Column("friend_name", sa.Text(), nullable=False),
+        sa.Column("description", sa.Text(), nullable=True),
+        sa.Column("source_type", sa.Text(), nullable=False),
+        sa.Column("default_branch_name", sa.Text(), nullable=False),
+        sa.Column("status", sa.Text(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+    )
+
+    # 其余表继续...
+7. 迁移顺序建议
+虽然可以一条 migration 全建完，但从开发节奏上，我建议你按两步走。
+
+方案 A：一次性建完
+适合你现在快速开工。
+
+顺序：
+
+repos
+upload_files
+raw_messages
+commits
+snapshots
+branches
+branch_messages
+diff_reports
+memory_chunks
+embeddings
+jobs
+方案 B：分两次 migration
+更稳一点。
+
+migration 1：主链路
+repos
+upload_files
+raw_messages
+commits
+snapshots
+branches
+branch_messages
+diff_reports
+migration 2：检索与任务
+memory_chunks
+embeddings
+jobs
+如果你想尽快跑 MVP，我更推荐 方案 B。
+
+8. 本地 PostgreSQL 初始化建议
+8.1 创建数据库
+sql
+ 
+CREATE DATABASE memory_branch;
+8.2 .env 示例
+env
+ 
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/memory_branch
+SQL_ECHO=true
+8.3 执行迁移
+bash
+ 
+alembic upgrade head
+9. 推荐的开发顺序
+有了 ORM 和 Alembic 后，建议你按这个顺序继续：
+
+第一步：先把 repo + raw_messages 跑通
+做：
+
+导入文件
+写 repo
+写 raw_messages
+第二步：做 commit + snapshot
+做：
+
+session 切分
+commit 生成
+snapshot 生成
+第三步：做 branch
+做：
+
+branch 创建
+branch_messages
+branch 回复
+第四步：做 diff_report
+做：
+
+branch 结束
+diff 生成
+diff 页面
+10. 一个很实用的建议
+updated_at 不要只靠 server_default
+因为 updated_at 不会自动更新。
+
+你可以后面加两种方案之一：
+
+方案 A：应用层手动更新
+最简单。
+
+方案 B：SQLAlchemy 里加 onupdate=func.now()
+例如：
+
+python
+ 
+updated_at: Mapped[datetime] = mapped_column(
+    DateTime(timezone=True),
+    server_default=func.now(),
+    onupdate=func.now(),
+    nullable=False,
+)
+这个我建议你在 Repo 和 Job 上先加。
+
+11. 当前最值得你直接落地的文件清单
+你现在可以优先创建这些文件：
+
+text
+ 
+app/db/base.py
+app/db/session.py
+app/core/config.py
+
+app/models/__init__.py
+app/models/repo.py
+app/models/upload_file.py
+app/models/raw_message.py
+app/models/commit.py
+app/models/snapshot.py
+app/models/branch.py
+app/models/branch_message.py
+app/models/diff_report.py
+app/models/memory_chunk.py
+app/models/embedding.py
+app/models/job.py
+然后执行：
+
+bash
+ 
+alembic init alembic
+alembic revision --autogenerate -m "init core schema"
+alembic upgrade head
+12. 最终建议
+这版 ORM + Alembic 方案已经足够支撑你开始搭后端骨架。
+最关键的设计点已经定住了：
+
+Repo 是关系仓库根对象
+RawMessage -> Commit -> Snapshot 构成 main 时间线
+Branch -> BranchMessage -> DiffReport 构成分支实验闭环
+MemoryChunk + Embedding 为后续检索留好接口
+JSONB 保证 snapshot / diff 结构在第一版可快速迭代

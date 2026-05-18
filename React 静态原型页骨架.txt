@@ -1,0 +1,538 @@
+一、React 静态原型页骨架
+建议先做两个独立页面：
+
+MainOnlySketchPage
+BranchOpenSketchPage
+这样你可以分别验收：
+
+只有 main 世界线时的布局
+开启 branch 后页面重排的布局
+1. MainOnlySketchPage.tsx
+tsx
+   
+import "./SketchPages.css";
+
+const mainNodes = [
+  { id: 1, date: "2026.4.20", title: "初次见面寒暄", left: "8%" },
+  { id: 2, date: "2026.4.20", title: "深夜聊工作压力", left: "30%" },
+  { id: 3, date: "2026.4.21", title: "周末出行计划", left: "50%" },
+  { id: 4, date: "2026.4.23", title: "兴趣话题延伸", left: "68%" },
+  { id: 5, date: "2026.4.28", title: "家庭与未来的深层…", left: "90%" },
+];
+
+export default function MainOnlySketchPage() {
+  return (
+    <div className="sketch-page main-only-page">
+      <div className="sketch-top-summary">
+        <div className="summary-name">徐锦龙</div>
+        <div className="summary-subtitle">徐锦龙聊天记录</div>
+        <div className="summary-stats">8 条消息　5 个会话　3 个分支</div>
+      </div>
+
+      <div className="main-world main-world--centered">
+        <div className="main-line" />
+        {mainNodes.map((node) => (
+          <div
+            key={node.id}
+            className="main-node-wrap"
+            style={{ left: node.left }}
+          >
+            <div className="main-node-glow" />
+            <div className="main-node-ball">{node.date.split(".").pop()}</div>
+            <div className="main-node-label">
+              <div className="main-node-date">{node.date}</div>
+              <div className="main-node-title">{node.title}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+2. BranchOpenSketchPage.tsx
+tsx
+   
+import "./SketchPages.css";
+
+const mainNodes = [
+  { id: 1, date: "2026.4.20", title: "初次见面寒暄", left: "10%" },
+  { id: 2, date: "2026.4.20", title: "深夜聊工作压力", left: "28%" },
+  { id: 3, date: "2026.4.21", title: "周末出行计划", left: "46%" },
+  { id: 4, date: "2026.4.23", title: "兴趣话题延伸", left: "62%" },
+  { id: 5, date: "2026.4.28", title: "家庭与未来的深层…", left: "78%", selected: true },
+];
+
+const branchSteps = [
+  { id: 1, time: "上午 9:00", top: "16%" },
+  { id: 2, time: "中午 12:00", top: "40%" },
+  { id: 3, time: "下午 1:00", top: "64%" },
+];
+
+export default function BranchOpenSketchPage() {
+  return (
+    <div className="sketch-page branch-open-page">
+      <div className="sketch-top-summary">
+        <div className="summary-name">徐锦龙</div>
+        <div className="summary-subtitle">徐锦龙聊天记录</div>
+        <div className="summary-stats">8 条消息　5 个会话　3 个分支</div>
+      </div>
+
+      <div className="main-world main-world--shifted">
+        <div className="main-line" />
+        {mainNodes.map((node) => (
+          <div
+            key={node.id}
+            className={`main-node-wrap ${node.selected ? "is-selected" : ""}`}
+            style={{ left: node.left }}
+          >
+            <div className="main-node-glow" />
+            <div className="main-node-ball">{node.date.split(".").pop()}</div>
+            <div className="main-node-label">
+              <div className="main-node-date">{node.date}</div>
+              <div className="main-node-title">{node.title}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="branch-world">
+        <div className="branch-axis" />
+
+        {branchSteps.map((step) => (
+          <div key={step.id}>
+            <div className="branch-time-mark" style={{ top: step.top }}>
+              {step.time}
+            </div>
+            <div className="branch-node" style={{ top: step.top }} />
+          </div>
+        ))}
+
+        <div className="branch-entry-label">
+          <div className="branch-entry-date">2026.5.1</div>
+          <div className="branch-entry-title">切片总结摘要</div>
+        </div>
+
+        <div className="branch-content">
+          <div className="branch-summary-panel">
+            <div className="branch-summary-title">深夜聊工作压力</div>
+            <div className="branch-summary-text">
+              深夜聊到工作压力大，想换个城市发展，考虑了杭州和成都两个选项，关系深度明显提升。
+            </div>
+
+            <div className="branch-tags">
+              <span>亲密: 中</span>
+              <span>张力: 中</span>
+              <span>热度: 高</span>
+            </div>
+          </div>
+
+          <div className="branch-chat-panel">
+            <div className="chat-message friend">
+              也没想太清楚，就是觉得现在这份工作有点累了，想换个环境试试。
+            </div>
+            <div className="chat-message user">
+              那你比较想去哪个城市？
+            </div>
+            <div className="chat-message friend">
+              杭州吧，那边互联网公司多，机会也多一些，不过成都也挺好的，生活节奏慢。
+            </div>
+
+            <div className="chat-composer">
+              <input type="text" placeholder="输入消息..." />
+              <button>发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+3. SketchPages.css
+css
+ 
+:root {
+  --bg: #f5f5f3;
+  --text: #1e1e1e;
+  --muted: #8c8c86;
+  --main-line: #183847;
+  --main-line-soft: rgba(24, 56, 71, 0.18);
+  --node-fill: #d8efe9;
+  --node-border: rgba(24, 56, 71, 0.22);
+  --selected: #2f6fff;
+  --branch-line: #9c1f1f;
+  --branch-node: #2f6fff;
+  --panel-bg: rgba(255, 255, 255, 0.55);
+  --panel-border: rgba(0, 0, 0, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.sketch-page {
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.sketch-top-summary {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 5;
+}
+
+.summary-name {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.summary-subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.summary-stats {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #6f6f69;
+}
+
+/* =========================
+   Main timeline shared
+   ========================= */
+
+.main-world {
+  position: absolute;
+  top: 150px;
+  height: 170px;
+}
+
+.main-world--centered {
+  left: 50%;
+  width: 86vw;
+  transform: translateX(-50%);
+}
+
+.main-world--shifted {
+  left: 6vw;
+  width: 74vw;
+}
+
+.main-line {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  height: 10px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      to right,
+      rgba(24, 56, 71, 0.02) 0%,
+      rgba(24, 56, 71, 0.85) 12%,
+      rgba(24, 56, 71, 0.95) 50%,
+      rgba(24, 56, 71, 0.85) 88%,
+      rgba(24, 56, 71, 0.02) 100%
+    );
+}
+
+.main-node-wrap {
+  position: absolute;
+  top: 0;
+  width: 0;
+  transform: translateX(-50%);
+}
+
+.main-node-glow {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 72px;
+  height: 72px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(216, 239, 233, 0.55) 0%,
+    rgba(216, 239, 233, 0.18) 45%,
+    rgba(216, 239, 233, 0) 75%
+  );
+  pointer-events: none;
+}
+
+.main-node-ball {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid var(--node-border);
+  background: var(--node-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 2;
+}
+
+/* 关键：让线穿过球心 */
+.main-node-ball::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  z-index: -1;
+}
+
+.main-node-label {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  text-align: center;
+}
+
+.main-node-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5f5f58;
+}
+
+.main-node-title {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #8a8a84;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.main-node-wrap.is-selected .main-node-ball {
+  width: 54px;
+  height: 54px;
+  border-color: var(--selected);
+  color: var(--selected);
+  box-shadow: 0 0 0 8px rgba(47, 111, 255, 0.08);
+}
+
+.main-node-wrap.is-selected .main-node-date {
+  color: var(--selected);
+  font-weight: 700;
+}
+
+/* =========================
+   Main only page
+   ========================= */
+
+.main-only-page .main-world {
+  top: 180px;
+}
+
+/* =========================
+   Branch open page
+   ========================= */
+
+.branch-open-page .main-world {
+  top: 150px;
+}
+
+.branch-world {
+  position: absolute;
+  top: 206px;
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 206px);
+}
+
+/* 关键：branch 主轴固定在页面左侧约 30% */
+.branch-axis {
+  position: absolute;
+  left: 30vw;
+  top: 0;
+  width: 12px;
+  height: 72vh;
+  border-radius: 999px;
+  background: var(--branch-line);
+}
+
+/* 关键：branch 从选中点附近向下展开 */
+.branch-entry-label {
+  position: absolute;
+  left: calc(30vw + 24px);
+  top: 8px;
+}
+
+.branch-entry-date {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: #2f2f2a;
+}
+
+.branch-entry-title {
+  margin-top: 10px;
+  font-size: 18px;
+  color: #3d3d37;
+}
+
+.branch-time-mark {
+  position: absolute;
+  left: calc(30vw - 110px);
+  width: 80px;
+  text-align: right;
+  font-size: 14px;
+  color: #5d5d57;
+  transform: translateY(-50%);
+}
+
+.branch-node {
+  position: absolute;
+  left: calc(30vw + 6px);
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--branch-node);
+  box-shadow: 0 0 0 8px rgba(47, 111, 255, 0.08);
+}
+
+.branch-content {
+  position: absolute;
+  left: calc(30vw + 70px);
+  top: 120px;
+  width: calc(100vw - 30vw - 120px);
+  max-width: 900px;
+}
+
+.branch-summary-panel {
+  width: 360px;
+  margin-bottom: 28px;
+}
+
+.branch-summary-title {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.branch-summary-text {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.8;
+  color: #474741;
+}
+
+.branch-tags {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.branch-tags span {
+  font-size: 14px;
+  color: #8a5d4a;
+}
+
+.branch-chat-panel {
+  width: 560px;
+  min-height: 320px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(6px);
+}
+
+.chat-message {
+  max-width: 72%;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.chat-message.friend {
+  background: rgba(0, 0, 0, 0.05);
+  color: #2f2f2a;
+}
+
+.chat-message.user {
+  margin-left: auto;
+  background: #2f6fff;
+  color: white;
+}
+
+.chat-composer {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.chat-composer input {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0 18px;
+  font-size: 14px;
+  outline: none;
+}
+
+.chat-composer button {
+  height: 46px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: #2f6fff;
+  color: white;
+  cursor: pointer;
+}
+
+/* 可选：让 branch-open 时 main 右侧自然留白 */
+.branch-open-page .main-world--shifted .main-line {
+  right: 8%;
+}
+4. 路由接入示例
+如果你是 React Router，可以先这样挂：
+
+tsx
+   
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import MainOnlySketchPage from "./pages/MainOnlySketchPage";
+import BranchOpenSketchPage from "./pages/BranchOpenSketchPage";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/sketch/main-only" element={<MainOnlySketchPage />} />
+        <Route path="/sketch/branch-open" element={<BranchOpenSketchPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

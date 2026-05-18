@@ -1,0 +1,17 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e32]
+  - generic [ref=e514]:
+    - banner [ref=e515]:
+      - generic [ref=e516]:
+        - link "←" [ref=e517] [cursor=pointer]:
+          - /url: /repos
+        - heading "Test_D_Zhu" [level=1] [ref=e518]
+      - button "设置" [ref=e521]:
+        - img [ref=e522]
+    - generic [ref=e529]:
+      - generic [ref=e534] [cursor=pointer]: "2023"
+      - generic [ref=e537] [cursor=pointer]: "2024"
+      - generic [ref=e540] [cursor=pointer]: 3月
+      - generic [ref=e543] [cursor=pointer]: 8月

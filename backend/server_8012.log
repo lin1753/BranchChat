@@ -1,0 +1,388 @@
+INFO:     Will watch for changes in these directories: ['D:\\Project\\ChatBranch\\backend']
+INFO:     Uvicorn running on http://127.0.0.1:8012 (Press CTRL+C to quit)
+INFO:     Started reloader process [27988] using StatReload
+INFO:     Started server process [53108]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:61284 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64672 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50995 - "POST /api/branches HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:51071 - "GET /api/repos/5728d337-4afc-4390-959b-4a652fda32bb/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64970 - "POST /api/branches HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:65044 - "GET /api/repos HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50165 - "GET /api/snapshots/ab645ac5-6bf0-439e-90f5-8fbec0778410 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60419 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60481 - "GET /api/repos HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60534 - "GET /api/repos/5728d337-4afc-4390-959b-4a652fda32bb/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63954 - "POST /api/branches HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50099 - "POST /api/branches HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50167 - "GET /api/snapshots/050ce9d0-5893-4701-a3cc-08b9558054d1 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50243 - "GET /api/repos/5728d337-4afc-4390-959b-4a652fda32bb/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58412 - "POST /api/branches HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58617 - "GET /api/snapshots HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52834 - "GET /api/repos/5728d337-4afc-4390-959b-4a652fda32bb/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59645 - "GET /api/repos/5728d337-4afc-4390-959b-4a652fda32bb/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59649 - "POST /api/branches HTTP/1.1" 400 Bad Request
+--- Logging error ---
+Traceback (most recent call last):
+  File "D:\Program Files\anaconda3\Lib\logging\__init__.py", line 1154, in emit
+    stream.write(msg + self.terminator)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\xcb' in position 66: illegal multibyte sequence
+Call stack:
+  File "D:\Program Files\anaconda3\Lib\threading.py", line 1014, in _bootstrap
+    self._bootstrap_inner()
+  File "D:\Program Files\anaconda3\Lib\threading.py", line 1043, in _bootstrap_inner
+    self.run()
+  File "D:\Program Files\anaconda3\Lib\site-packages\anyio\_backends\_asyncio.py", line 967, in run
+    result = context.run(func, *args)
+  File "D:\Project\ChatBranch\backend\app\api\routers\imports.py", line 51, in create_import
+    result = pipeline.run(
+  File "D:\Project\ChatBranch\backend\app\pipelines\import_pipeline.py", line 57, in run
+    logger.info(f"Starting import for {original_filename}")
+Message: 'Starting import for \xcb\xbd\xc1\xc4_06 \xd0им\xbd\xf5\xc1и▓.json'
+Arguments: ()
+2026-04-23 14:40:31,610 - chatbranch - INFO - Created repo: 3b5cbd71-7fb1-4025-9f00-7ef97a447133
+2026-04-23 14:40:31,632 - chatbranch - INFO - Saved upload file: 66dfd9fa-b073-4931-9790-52db71530924
+2026-04-23 14:40:31,666 - chatbranch - INFO - Created 8 raw messages
+2026-04-23 14:40:31,692 - chatbranch - INFO - Starting segmentation for repo 3b5cbd71-7fb1-4025-9f00-7ef97a447133
+2026-04-23 14:40:31,696 - chatbranch - INFO - Found 8 messages to segment
+2026-04-23 14:40:31,697 - chatbranch - WARNING - LLM session end judge failed: '\n    "ending_type"', using defaults
+2026-04-23 14:40:31,764 - chatbranch - WARNING - LLM session end judge failed: '\n    "ending_type"', using defaults
+2026-04-23 14:40:31,776 - chatbranch - INFO - Created 2 commits for repo 3b5cbd71-7fb1-4025-9f00-7ef97a447133
+2026-04-23 14:40:31,776 - chatbranch - INFO - Segmentation complete: 2 commits
+2026-04-23 14:40:31,778 - chatbranch - INFO - Starting snapshot generation for repo 3b5cbd71-7fb1-4025-9f00-7ef97a447133
+2026-04-23 14:40:31,785 - chatbranch - INFO - Generating snapshots for 2 commits
+2026-04-23 14:40:31,789 - chatbranch - WARNING - No messages found for commit 44baedfb-1ff4-4c2e-8224-07e7ae40f0af
+2026-04-23 14:40:31,795 - chatbranch - WARNING - No messages found for commit 8dc4a69e-7f93-471c-85ef-0443473c868b
+2026-04-23 14:40:31,796 - chatbranch - INFO - Created 2 snapshots for repo 3b5cbd71-7fb1-4025-9f00-7ef97a447133
+2026-04-23 14:40:31,796 - chatbranch - INFO - Snapshot generation complete: 2 snapshots
+2026-04-23 14:40:31,796 - chatbranch - INFO - Import complete for repo 3b5cbd71-7fb1-4025-9f00-7ef97a447133
+INFO:     127.0.0.1:61271 - "POST /api/imports HTTP/1.1" 201 Created
+INFO:     127.0.0.1:62346 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62246 - "POST /api/branches HTTP/1.1" 400 Bad Request
+WARNING:  StatReload detected changes in 'app\pipelines\snapshot_pipeline.py'. Reloading...
+ 2026-04-23 14:52:43,909 - chatbranch - INFO - Created branch: 369d5bfb-40f3-4936-b654-8123bf210439 (branch_001) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:58583 - "POST /api/branches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64521 - "GET /api/branches/369d5bfb-40f3-4936-b654-8123bf210439 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51250 - "POST /api/branches/369d5bfb-40f3-4936-b654-8123bf210439/messages HTTP/1.1" 400 Bad Request
+2026-04-23 14:54:36,144 - chatbranch - INFO - Created branch message: 90c43bc7-58f8-48c4-bbe8-c3161b2a84bf in branch 369d5bfb-40f3-4936-b654-8123bf210439
+2026-04-23 14:55:11,944 - chatbranch - INFO - Created branch message: a0b88ab7-bf9f-4982-bb5f-ddb9baa37c47 in branch 369d5bfb-40f3-4936-b654-8123bf210439
+2026-04-23 14:55:11,945 - chatbranch - INFO - Branch 369d5bfb-40f3-4936-b654-8123bf210439: processed message pair (total: 2)
+INFO:     127.0.0.1:56537 - "POST /api/branches/369d5bfb-40f3-4936-b654-8123bf210439/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61786 - "GET /api/branches/369d5bfb-40f3-4936-b654-8123bf210439/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64156 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59310 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57062 - "GET /api/repos HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50620 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133/timeline HTTP/1.1" 200 OK
+2026-04-23 15:58:16,413 - chatbranch - INFO - Created branch: 9ad685ad-f933-4a1b-8e6a-a71dc383f930 (branch_002) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:50739 - "POST /api/branches HTTP/1.1" 200 OK
+2026-04-23 15:58:43,115 - chatbranch - INFO - Created branch message: 7f174b06-c507-458d-a4e0-e5cf661f60a5 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 15:59:20,175 - chatbranch - INFO - Created branch message: e201bed4-e8b1-4d4e-815c-1d29410cd1cf in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 15:59:20,175 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 2)
+INFO:     127.0.0.1:55789 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+2026-04-23 15:59:21,445 - chatbranch - INFO - Created branch message: 25c720f2-9d3d-4a8c-bda4-e685acef0483 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 15:59:59,966 - chatbranch - INFO - Created branch message: abb8ac56-97a3-48fe-87be-972380101c54 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 15:59:59,966 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 4)
+INFO:     127.0.0.1:51824 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+2026-04-23 16:00:01,115 - chatbranch - INFO - Created branch message: 9957018d-d0e5-48a0-a3c4-1457975a2131 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:01:21,464 - chatbranch - INFO - Created branch message: ab1dc403-5889-4369-b605-7c7fac9368c0 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:01:21,464 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 6)
+INFO:     127.0.0.1:62271 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+2026-04-23 16:01:22,616 - chatbranch - INFO - Created branch message: fe3c3d7d-bcec-46e9-a677-e2ea050fde2c in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:01:50,137 - chatbranch - INFO - Created branch message: 797ffa8a-eed6-4c48-8679-5bd23ff5cdee in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:01:50,137 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 8)
+INFO:     127.0.0.1:51548 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+2026-04-23 16:01:51,293 - chatbranch - INFO - Created branch message: d94e88a7-563a-4fe2-b4bf-9609a1a4ca81 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:02:20,539 - chatbranch - INFO - Created branch message: f8147296-dfe0-4edf-aa55-4d4f22bcb936 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:02:20,539 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 10)
+INFO:     127.0.0.1:51143 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+2026-04-23 16:02:21,681 - chatbranch - INFO - Created branch message: 2b8e89f7-3340-4218-aa9f-63b198c24c87 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:02:21,784 - chatbranch - ERROR - JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 16:02:21,784 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 16:02:21,798 - chatbranch - INFO - Created branch message: e252d88e-7171-4da1-96cc-d938500b9ec0 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:02:21,798 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 12)
+INFO:     127.0.0.1:50255 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50099 - "GET /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+2026-04-23 16:14:52,494 - chatbranch - INFO - Created branch message: 148a5d46-f5d8-4fe0-9d49-6459b72d314f in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:15:33,556 - chatbranch - INFO - Created branch message: 584ac916-9a1e-4116-9ac8-f7acd194f849 in branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930
+2026-04-23 16:15:33,567 - chatbranch - INFO - Updated branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930 status to ended
+2026-04-23 16:15:33,567 - chatbranch - INFO - Branch 9ad685ad-f933-4a1b-8e6a-a71dc383f930: processed message pair (total: 14)
+INFO:     127.0.0.1:50626 - "POST /api/branches/9ad685ad-f933-4a1b-8e6a-a71dc383f930/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52424 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61214 - "GET /api/repos HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61273 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57837 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54099 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133/timeline HTTP/1.1" 200 OK
+2026-04-23 16:43:12,638 - chatbranch - INFO - Created branch: 08304046-f697-4c2b-81cd-36f6864a747b (branch_003) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:63821 - "POST /api/branches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61320 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:61328 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:63995 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:63999 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64006 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64010 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64014 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64021 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64022 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64029 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:64034 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:62619 - "GET /api/branches/08304046-f697-4c2b-81cd-36f6864a747b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62764 - "GET /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62798 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62856 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 400 Bad Request
+2026-04-23 16:48:52,603 - chatbranch - INFO - Created branch message: 8656e2d9-d237-447e-8f24-07394ebf62b1 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:50:05,146 - chatbranch - INFO - Created branch message: 782865c0-ba28-4b50-8d53-fc7fcdd4c0f3 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:50:05,146 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 2)
+INFO:     127.0.0.1:63145 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:53:01,664 - chatbranch - INFO - Created branch message: a9c939d0-88a6-437b-a366-651afdcae47c in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:54:39,971 - chatbranch - INFO - Created branch message: 4363926c-b282-4c8b-9869-74e6b258e679 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:54:39,972 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 4)
+INFO:     127.0.0.1:51180 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:54:40,906 - chatbranch - INFO - Created branch message: 2080ce8d-a8cc-472a-a14f-37938e5c20c0 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+INFO:     127.0.0.1:50966 - "GET /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:56:10,478 - chatbranch - INFO - Created branch message: ea4b5ec4-ac44-4484-9c77-6160bb38c00a in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:56:10,478 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 6)
+INFO:     127.0.0.1:57713 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:56:11,435 - chatbranch - INFO - Created branch message: 3d1cd10f-bec1-41f0-a62a-b076613d2f87 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:56:51,113 - chatbranch - INFO - Created branch message: 9f5d0184-cc22-4e14-af58-8140197a08c4 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:56:51,114 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 8)
+INFO:     127.0.0.1:50980 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:56:52,047 - chatbranch - INFO - Created branch message: dfb72b36-67b0-462b-98ed-01555ceab972 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:56:52,158 - chatbranch - ERROR - JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 16:56:52,158 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 16:56:52,172 - chatbranch - INFO - Created branch message: f8326651-a32d-47d4-afb9-60ad433ff579 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:56:52,173 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 10)
+INFO:     127.0.0.1:51227 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:56:53,119 - chatbranch - INFO - Created branch message: a7393650-dccc-4068-ae31-90b0f11b5392 in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:58:53,137 - chatbranch - ERROR - JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 16:58:53,137 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 16:58:53,149 - chatbranch - INFO - Created branch message: b9d9e27e-07fa-4f28-815c-ab704e0a1f3a in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:58:53,149 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 12)
+INFO:     127.0.0.1:51234 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 16:58:54,076 - chatbranch - INFO - Created branch message: 2c75b181-d88b-4f7f-8892-dc4564b839ea in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:59:33,153 - chatbranch - INFO - Created branch message: 74fc9d48-7017-4dd8-83e4-1fc7878986ad in branch 08304046-f697-4c2b-81cd-36f6864a747b
+2026-04-23 16:59:33,165 - chatbranch - INFO - Updated branch 08304046-f697-4c2b-81cd-36f6864a747b status to ended
+2026-04-23 16:59:33,166 - chatbranch - INFO - Branch 08304046-f697-4c2b-81cd-36f6864a747b: processed message pair (total: 14)
+INFO:     127.0.0.1:50491 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63491 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63498 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63505 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63506 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63513 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63514 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63521 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63522 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63529 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:63530 - "POST /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:56312 - "GET /api/branches/08304046-f697-4c2b-81cd-36f6864a747b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49742 - "GET /api/branches/08304046-f697-4c2b-81cd-36f6864a747b/messages HTTP/1.1" 200 OK
+2026-04-23 17:04:14,380 - chatbranch - INFO - Created branch: 37caab3a-e4f0-485c-87b0-596ab9378b0e (branch_004) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:50323 - "POST /api/branches HTTP/1.1" 200 OK
+2026-04-23 17:04:14,746 - chatbranch - INFO - Created branch message: e91116dd-3a33-4bf8-b24c-6ed6e2567966 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:04:25,628 - chatbranch - INFO - Created branch message: fae3a746-060e-495a-913d-c7bde3405853 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:04:25,628 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 2)
+INFO:     127.0.0.1:50325 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:04:26,325 - chatbranch - INFO - Created branch message: f8e705a5-822a-4ef7-b522-f47678a6e4f6 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:06:04,352 - chatbranch - INFO - Created branch message: 73944966-c969-4dc4-8d01-5a0fcf85fc9b in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:06:04,352 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 4)
+INFO:     127.0.0.1:50398 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:06:05,093 - chatbranch - INFO - Created branch message: 69118b9c-9124-4674-8fe2-91cf5e11eb16 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:08:05,120 - chatbranch - ERROR - JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 17:08:05,120 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 17:08:05,130 - chatbranch - INFO - Created branch message: 6dba9224-d850-4609-8a02-ea13851ada27 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:08:05,130 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 6)
+INFO:     127.0.0.1:51008 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:08:05,859 - chatbranch - INFO - Created branch message: 8ebcf5a7-a642-4117-8792-ba87a7eff4e9 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:10:06,991 - chatbranch - ERROR - JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 17:10:06,991 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 17:10:07,014 - chatbranch - INFO - Created branch message: 673dcc3a-87f9-4df4-954d-7119b3dc4f65 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:10:07,014 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 8)
+INFO:     127.0.0.1:53380 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:10:07,728 - chatbranch - INFO - Created branch message: 75df047b-9e48-48d4-936c-66e6d04be9ca in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:12:08,756 - chatbranch - ERROR - JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 17:12:08,756 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. (read timeout=120)
+2026-04-23 17:12:08,771 - chatbranch - INFO - Created branch message: bcdd671e-d290-4512-9be1-4baccd7b4e36 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:12:08,771 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 10)
+INFO:     127.0.0.1:54127 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:12:09,486 - chatbranch - INFO - Created branch message: d04a8b20-6578-44f3-8427-4634f9c559f2 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:13:56,266 - chatbranch - INFO - Created branch message: d0976d5d-932d-4e63-8999-d7e77aad2505 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:13:56,267 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 12)
+INFO:     127.0.0.1:56433 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:13:57,029 - chatbranch - INFO - Created branch message: 12625c57-dd3f-444d-823f-0ecab15be0d5 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:13:57,147 - chatbranch - ERROR - JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 17:13:57,148 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 17:13:57,160 - chatbranch - INFO - Created branch message: 1166b056-f535-4439-80c0-2479e73f4546 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:13:57,160 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 14)
+INFO:     127.0.0.1:62385 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:13:57,904 - chatbranch - INFO - Created branch message: f4138580-3628-42bb-8bb9-6b3723dd7055 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:14:45,051 - chatbranch - INFO - Created branch message: dac3b1af-1a0d-4cf2-876e-4b97c524a758 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:14:45,052 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 16)
+INFO:     127.0.0.1:62392 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:14:45,803 - chatbranch - INFO - Created branch message: 5afe7efd-024e-451c-8ba5-a3322e94cb21 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+INFO:     127.0.0.1:51026 - "GET /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e HTTP/1.1" 200 OK
+2026-04-23 17:15:24,549 - chatbranch - INFO - Created branch message: 6f668893-8be1-44dd-81fc-1fba9426f568 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:15:24,549 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 18)
+INFO:     127.0.0.1:59468 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+2026-04-23 17:15:25,287 - chatbranch - INFO - Created branch message: bd611ec8-3566-4439-a630-ce669466fb38 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:16:41,340 - chatbranch - INFO - Created branch message: 0aae5fb5-458e-4187-860d-890dcf0c8afa in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:17:04,056 - chatbranch - INFO - Created branch message: c67d5855-38db-4709-8802-579b0d8ba541 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:17:04,068 - chatbranch - INFO - Updated branch 37caab3a-e4f0-485c-87b0-596ab9378b0e status to ended
+2026-04-23 17:17:04,068 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 21)
+INFO:     127.0.0.1:62112 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55359 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:55367 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:55371 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:55375 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:55382 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:55386 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+2026-04-23 17:17:25,200 - chatbranch - INFO - Created branch message: 245dc921-e056-49cd-8d7d-0f331154f516 in branch 37caab3a-e4f0-485c-87b0-596ab9378b0e
+2026-04-23 17:17:25,210 - chatbranch - INFO - Updated branch 37caab3a-e4f0-485c-87b0-596ab9378b0e status to ended
+2026-04-23 17:17:25,210 - chatbranch - INFO - Branch 37caab3a-e4f0-485c-87b0-596ab9378b0e: processed message pair (total: 20)
+INFO:     127.0.0.1:61327 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55494 - "POST /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:53884 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61933 - "GET /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59635 - "GET /api/branches/37caab3a-e4f0-485c-87b0-596ab9378b0e HTTP/1.1" 200 OK
+2026-04-23 17:22:16,555 - chatbranch - INFO - Created branch: 94f08bd2-92d9-4359-b4a4-422185fa34b3 (branch_005) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:59714 - "POST /api/branches HTTP/1.1" 200 OK
+2026-04-23 17:23:24,946 - chatbranch - INFO - Created branch message: cd42c6ba-9f76-4e52-b65d-5618f3209a7e in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:24:49,581 - chatbranch - INFO - Created branch message: e59a3efd-57f9-4130-8238-0b6f93c6d08b in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:24:49,581 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 2)
+INFO:     127.0.0.1:57904 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:24:50,275 - chatbranch - INFO - Created branch message: 50bb2644-5cd3-4c21-801f-03b3aabe6a53 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:25:17,104 - chatbranch - INFO - Created branch message: af524ef2-bd35-49ee-8fef-b0724f0bb7d3 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:25:17,104 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 4)
+INFO:     127.0.0.1:58428 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:25:17,815 - chatbranch - INFO - Created branch message: 2543ea94-2014-4f11-962e-ac590c4be971 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:25:28,275 - chatbranch - INFO - Created branch message: 325316f5-c90b-4ca1-afd5-e8098c3132ca in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:25:28,275 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 6)
+INFO:     127.0.0.1:58594 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:25:28,991 - chatbranch - INFO - Created branch message: 8f543c69-38b0-408e-9ae3-3f8cff01f116 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:26:29,365 - chatbranch - INFO - Created branch message: 93f85799-b773-4c21-b866-54edf5f0991f in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:26:29,365 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 8)
+INFO:     127.0.0.1:58664 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:26:30,082 - chatbranch - INFO - Created branch message: 6324cd69-3620-49cb-9704-472c8c6f098b in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:27:28,793 - chatbranch - INFO - Created branch message: 9a5efb7c-7949-4f96-bb9b-3adc193936df in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:27:28,793 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 10)
+INFO:     127.0.0.1:59039 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:27:29,515 - chatbranch - INFO - Created branch message: c5880b3c-e16f-420d-aa50-390a7354d335 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+INFO:     127.0.0.1:51862 - "GET /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3 HTTP/1.1" 200 OK
+2026-04-23 17:28:14,146 - chatbranch - INFO - Created branch message: c46b254b-e5d0-4e58-8d3f-5ed468fd1d2e in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:28:14,146 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 12)
+INFO:     127.0.0.1:49870 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:28:14,881 - chatbranch - INFO - Created branch message: e11b2f10-0cf4-4326-928d-dbb906d91d43 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:29:12,139 - chatbranch - INFO - Created branch message: 509e15de-cb30-4fc1-a9f2-72d21582e8a7 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:29:56,349 - chatbranch - INFO - Created branch message: 38911da4-402e-429c-b305-b834702e3b87 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:29:56,360 - chatbranch - INFO - Updated branch 94f08bd2-92d9-4359-b4a4-422185fa34b3 status to ended
+2026-04-23 17:29:56,360 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 14)
+INFO:     127.0.0.1:51869 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+2026-04-23 17:30:10,982 - chatbranch - INFO - Created branch message: c0f7e566-1171-44cb-bb8e-d482d9203713 in branch 94f08bd2-92d9-4359-b4a4-422185fa34b3
+2026-04-23 17:30:10,982 - chatbranch - INFO - Branch 94f08bd2-92d9-4359-b4a4-422185fa34b3: processed message pair (total: 15)
+INFO:     127.0.0.1:52522 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52991 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:52998 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:52999 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:53006 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:53061 - "GET /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56138 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:56146 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:56153 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:60232 - "POST /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:52219 - "GET /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52859 - "GET /api/branches/94f08bd2-92d9-4359-b4a4-422185fa34b3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53064 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53114 - "GET /api/repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133 HTTP/1.1" 200 OK
+2026-04-23 17:39:46,700 - chatbranch - INFO - Created branch: e1498742-0d97-4ab4-8358-c78c8f5d2e11 (branch_006) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:51665 - "POST /api/branches HTTP/1.1" 200 OK
+2026-04-23 17:39:46,906 - chatbranch - INFO - Created branch message: 0e882724-314e-4e53-95fb-b797cccc753a in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:39:56,718 - chatbranch - INFO - Created branch message: b8e12c74-4919-445c-ab07-57766a39ad0e in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:39:56,718 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 2)
+INFO:     127.0.0.1:51666 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:39:57,253 - chatbranch - INFO - Created branch message: 51da1351-4b1e-465c-a2b9-3d35c0b244a5 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:41:00,686 - chatbranch - INFO - Created branch message: 78fae32b-8940-4fcf-b603-c83c7397b5a5 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:41:00,687 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 4)
+INFO:     127.0.0.1:51733 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:41:01,184 - chatbranch - INFO - Created branch message: 3bee970e-0697-425a-acf7-695c61012a55 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:41:51,704 - chatbranch - INFO - Created branch message: 6e0fd4b6-0d3d-4e6d-bd3c-49a9920a7c7b in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:41:51,704 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 6)
+INFO:     127.0.0.1:52425 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:41:52,207 - chatbranch - INFO - Created branch message: a77a2b34-f5a8-42ae-9353-83afdd289194 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:42:40,657 - chatbranch - INFO - Created branch message: 13cb752d-fc42-4bd8-8308-d203ba7a80be in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:42:40,660 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 8)
+INFO:     127.0.0.1:59299 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:42:41,158 - chatbranch - INFO - Created branch message: 50db2e4f-b8ca-4623-9d49-c7093a8f84bc in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:43:30,854 - chatbranch - INFO - Created branch message: 2f585f49-4340-4730-b810-bc52430950a3 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:43:30,856 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 10)
+INFO:     127.0.0.1:53015 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:43:31,362 - chatbranch - INFO - Created branch message: 86221963-ee7d-4357-98eb-62bffc26cfde in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:44:54,240 - chatbranch - INFO - Created branch message: 1b3348dd-476f-41f9-a241-dc09e0aab385 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:44:54,240 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 12)
+INFO:     127.0.0.1:64925 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:44:54,760 - chatbranch - INFO - Created branch message: c4d4f009-7ac2-4a2d-9d83-74c97ebb3ddd in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:44:54,861 - chatbranch - ERROR - JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 17:44:54,861 - chatbranch - ERROR - Failed to generate branch reply: JSON completion failed: 429 Client Error: Too Many Requests for url: https://integrate.api.nvidia.com/v1/chat/completions
+2026-04-23 17:44:54,874 - chatbranch - INFO - Created branch message: c23eb8a3-724a-4773-9795-01dc159aa63c in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:44:54,874 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 14)
+INFO:     127.0.0.1:65439 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:44:55,391 - chatbranch - INFO - Created branch message: 6be63468-898f-415c-961a-43fdf8586786 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:45:14,100 - chatbranch - INFO - Created branch message: 5165fea6-aea1-4f2e-9c04-4f19b1b31229 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:45:14,100 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 16)
+INFO:     127.0.0.1:65447 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:45:14,700 - chatbranch - INFO - Created branch message: 90659d39-c97e-4f8f-834b-5eb8ad145755 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:46:33,862 - chatbranch - INFO - Created branch message: 25ab0520-fef5-429d-95fe-989b0072da52 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:46:33,862 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 18)
+INFO:     127.0.0.1:49180 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+2026-04-23 17:46:34,410 - chatbranch - INFO - Created branch message: 9b63129f-0c75-4de8-bc5c-4cd873120648 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:47:19,201 - chatbranch - INFO - Created branch message: aa917232-560f-4308-97f4-83c1ace8b198 in branch e1498742-0d97-4ab4-8358-c78c8f5d2e11
+2026-04-23 17:47:19,213 - chatbranch - INFO - Updated branch e1498742-0d97-4ab4-8358-c78c8f5d2e11 status to ended
+2026-04-23 17:47:19,213 - chatbranch - INFO - Branch e1498742-0d97-4ab4-8358-c78c8f5d2e11: processed message pair (total: 20)
+INFO:     127.0.0.1:60508 - "POST /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51192 - "GET /api/branches/e1498742-0d97-4ab4-8358-c78c8f5d2e11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55699 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58705 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63886 - "GET /health HTTP/1.1" 200 OK
+2026-04-23 18:11:17,576 - chatbranch - INFO - Created branch: 94ac0fbb-83a3-4581-a910-3546bf4701f2 (branch_007) from snapshot 8b77cace-df4d-4957-abf8-b0d5d2b4e5d8
+INFO:     127.0.0.1:65206 - "POST /api/branches HTTP/1.1" 200 OK
+2026-04-23 18:11:17,775 - chatbranch - INFO - Created branch message: 4a9c3ec3-68b8-4d12-bc00-7a817bc5da17 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:13:03,187 - chatbranch - INFO - Created branch message: 398293d5-2734-45fc-9b55-5ac87ca4722a in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:13:03,187 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 2)
+INFO:     127.0.0.1:65207 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:13:03,708 - chatbranch - INFO - Created branch message: ecd71ef3-f201-4fb1-878c-f37eb3fde69d in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:13:24,287 - chatbranch - INFO - Created branch message: 11d4d854-23ec-44e0-8e53-b096a49ff55b in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:13:24,287 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 4)
+INFO:     127.0.0.1:53906 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:13:24,802 - chatbranch - INFO - Created branch message: 4312f18d-4b21-461f-9725-cddc1372759a in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:14:28,322 - chatbranch - INFO - Created branch message: 854f165a-9344-47c6-ac04-9f7d8f12260c in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:14:28,323 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 6)
+INFO:     127.0.0.1:54041 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:14:28,838 - chatbranch - INFO - Created branch message: 8babbbd7-22d9-4623-a829-eb3f655620ba in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:16:13,283 - chatbranch - INFO - Created branch message: 7c5d9ab6-b0f7-4c4e-a0f9-9ecd659a7e4a in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:16:13,283 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 8)
+INFO:     127.0.0.1:54433 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:16:13,846 - chatbranch - INFO - Created branch message: ddcf4adb-103b-4771-a329-63e692c9a723 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:17:44,488 - chatbranch - INFO - Created branch message: dad56940-495c-479b-a24f-793ab9a43540 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:17:44,488 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 10)
+INFO:     127.0.0.1:55076 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:17:45,008 - chatbranch - INFO - Created branch message: 0b3e8d4f-515f-4004-8531-95c305f644c4 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+INFO:     127.0.0.1:54863 - "GET /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2 HTTP/1.1" 200 OK
+2026-04-23 18:18:39,053 - chatbranch - INFO - Created branch message: 3bead59a-ddad-443d-9b52-5d07f27e3421 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:18:39,053 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 12)
+INFO:     127.0.0.1:64836 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:18:39,573 - chatbranch - INFO - Created branch message: b510d0ca-22d3-4c47-b8c0-869c5f573b5a in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:19:18,710 - chatbranch - INFO - Created branch message: 9cad14d9-9228-4c64-9e2f-80da0e14c6b1 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:19:18,710 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 14)
+INFO:     127.0.0.1:55048 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:19:19,229 - chatbranch - INFO - Created branch message: 380fcaa1-9ada-415a-81ad-17dec4939336 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:19:59,465 - chatbranch - INFO - Created branch message: 73c06bd9-838d-4902-9439-6ffda19b4153 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:19:59,465 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 16)
+INFO:     127.0.0.1:52973 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:19:59,977 - chatbranch - INFO - Created branch message: c60b6a60-d257-4471-8a30-44c9376ed9e7 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:20:39,419 - chatbranch - INFO - Created branch message: 78a50792-ea8a-4045-8e0c-7e6e1997899c in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:20:39,420 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 18)
+INFO:     127.0.0.1:53219 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK
+2026-04-23 18:20:39,922 - chatbranch - INFO - Created branch message: 94e522ea-6c5b-4f41-8a02-99793c20ff82 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:21:18,057 - chatbranch - INFO - Created branch message: 84bbb2ca-e862-4fd1-b3dc-2b04968634b4 in branch 94ac0fbb-83a3-4581-a910-3546bf4701f2
+2026-04-23 18:21:18,082 - chatbranch - INFO - Updated branch 94ac0fbb-83a3-4581-a910-3546bf4701f2 status to ended
+2026-04-23 18:21:18,082 - chatbranch - INFO - Branch 94ac0fbb-83a3-4581-a910-3546bf4701f2: processed message pair (total: 20)
+INFO:     127.0.0.1:53472 - "POST /api/branches/94ac0fbb-83a3-4581-a910-3546bf4701f2/messages HTTP/1.1" 200 OK

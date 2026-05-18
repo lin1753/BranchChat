@@ -1,0 +1,429 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e32]
+  - generic [ref=e33]:
+    - banner [ref=e34]:
+      - generic [ref=e35]:
+        - link "←" [ref=e36] [cursor=pointer]:
+          - /url: /
+        - heading "仓库列表" [level=1] [ref=e37]
+      - button "设置" [ref=e40]:
+        - img [ref=e41]
+    - generic [ref=e45]:
+      - generic [ref=e46]:
+        - link "4 4" [ref=e47] [cursor=pointer]:
+          - /url: /repos/ff9710b1-24ba-4557-ac21-82aca72cc996
+          - paragraph [ref=e48]: "4"
+          - paragraph [ref=e49]: "4"
+        - generic [ref=e52]:
+          - button "✎" [ref=e53]
+          - button "✕" [ref=e54]
+      - generic [ref=e55]:
+        - link "3 3" [ref=e56] [cursor=pointer]:
+          - /url: /repos/a6c94d68-e6ab-401b-b936-24de49e4f4cd
+          - paragraph [ref=e57]: "3"
+          - paragraph [ref=e58]: "3"
+        - generic [ref=e61]:
+          - button "✎" [ref=e62]
+          - button "✕" [ref=e63]
+      - generic [ref=e64]:
+        - link "2 2" [ref=e65] [cursor=pointer]:
+          - /url: /repos/5493ea50-cc51-4c40-b51c-7f24fa3fbb55
+          - paragraph [ref=e66]: "2"
+          - paragraph [ref=e67]: "2"
+        - generic [ref=e70]:
+          - button "✎" [ref=e71]
+          - button "✕" [ref=e72]
+      - generic [ref=e73]:
+        - link "1 1" [ref=e74] [cursor=pointer]:
+          - /url: /repos/6eabb351-07e8-4bc1-9d66-c2478e55d6b9
+          - paragraph [ref=e75]: "1"
+          - paragraph [ref=e76]: "1"
+        - generic [ref=e79]:
+          - button "✎" [ref=e80]
+          - button "✕" [ref=e81]
+      - generic [ref=e82]:
+        - link "curl-browser-test HR" [ref=e83] [cursor=pointer]:
+          - /url: /repos/33fc0f96-8fd4-459b-8a8e-08607f456cbf
+          - paragraph [ref=e84]: curl-browser-test
+          - paragraph [ref=e85]: HR
+        - generic [ref=e88]:
+          - button "✎" [ref=e89]
+          - button "✕" [ref=e90]
+      - generic [ref=e91]:
+        - link "Test_B_HR HR" [ref=e92] [cursor=pointer]:
+          - /url: /repos/96b74ba9-45b1-4e0d-9f6b-485411ab4a18
+          - paragraph [ref=e93]: Test_B_HR
+          - paragraph [ref=e94]: HR
+        - generic [ref=e97]:
+          - button "✎" [ref=e98]
+          - button "✕" [ref=e99]
+      - generic [ref=e100]:
+        - link "1 1" [ref=e101] [cursor=pointer]:
+          - /url: /repos/3dccb85f-5f4e-44c8-aeb6-7d4b4c95a814
+          - paragraph [ref=e102]: "1"
+          - paragraph [ref=e103]: "1"
+        - generic [ref=e106]:
+          - button "✎" [ref=e107]
+          - button "✕" [ref=e108]
+      - generic [ref=e109]:
+        - link "1 1" [ref=e110] [cursor=pointer]:
+          - /url: /repos/0ceaed3c-f044-406a-a062-79fc50aceb15
+          - paragraph [ref=e111]: "1"
+          - paragraph [ref=e112]: "1"
+        - generic [ref=e115]:
+          - button "✎" [ref=e116]
+          - button "✕" [ref=e117]
+      - generic [ref=e118]:
+        - link "1 1" [ref=e119] [cursor=pointer]:
+          - /url: /repos/faa39083-d871-498f-b21f-36a0f67fefba
+          - paragraph [ref=e120]: "1"
+          - paragraph [ref=e121]: "1"
+        - generic [ref=e124]:
+          - button "✎" [ref=e125]
+          - button "✕" [ref=e126]
+      - generic [ref=e127]:
+        - link "1 1" [ref=e128] [cursor=pointer]:
+          - /url: /repos/7f890edb-4280-462d-a2d6-21cb36c7552b
+          - paragraph [ref=e129]: "1"
+          - paragraph [ref=e130]: "1"
+        - generic [ref=e133]:
+          - button "✎" [ref=e134]
+          - button "✕" [ref=e135]
+      - generic [ref=e136]:
+        - link "curl-test10 Zhu" [ref=e137] [cursor=pointer]:
+          - /url: /repos/194d17e3-78c1-4d8a-8942-6cf5014334be
+          - paragraph [ref=e138]: curl-test10
+          - paragraph [ref=e139]: Zhu
+        - generic [ref=e142]:
+          - button "✎" [ref=e143]
+          - button "✕" [ref=e144]
+      - generic [ref=e145]:
+        - link "Test_D_Zhu Zhu" [ref=e146] [cursor=pointer]:
+          - /url: /repos/ed7bbea1-ca72-4f27-8ce0-98696fa83be8
+          - paragraph [ref=e147]: Test_D_Zhu
+          - paragraph [ref=e148]: Zhu
+        - generic [ref=e151]:
+          - button "✎" [ref=e152]
+          - button "✕" [ref=e153]
+      - generic [ref=e154]:
+        - link "1 1" [ref=e155] [cursor=pointer]:
+          - /url: /repos/ce1ba62b-7064-416c-9ead-63b41ebbadd1
+          - paragraph [ref=e156]: "1"
+          - paragraph [ref=e157]: "1"
+        - generic [ref=e160]:
+          - button "✎" [ref=e161]
+          - button "✕" [ref=e162]
+      - generic [ref=e163]:
+        - link "1 1" [ref=e164] [cursor=pointer]:
+          - /url: /repos/beb5dcf7-4835-42af-bd75-06063f49fbd0
+          - paragraph [ref=e165]: "1"
+          - paragraph [ref=e166]: "1"
+        - generic [ref=e169]:
+          - button "✎" [ref=e170]
+          - button "✕" [ref=e171]
+      - generic [ref=e172]:
+        - link "1 1" [ref=e173] [cursor=pointer]:
+          - /url: /repos/49175ed6-3fb6-4e82-9fd7-ea40f861d7ad
+          - paragraph [ref=e174]: "1"
+          - paragraph [ref=e175]: "1"
+        - generic [ref=e178]:
+          - button "✎" [ref=e179]
+          - button "✕" [ref=e180]
+      - generic [ref=e181]:
+        - link "test2 test2" [ref=e182] [cursor=pointer]:
+          - /url: /repos/c45ab134-0efa-42ad-a5fd-8641a035f7ed
+          - paragraph [ref=e183]: test2
+          - paragraph [ref=e184]: test2
+        - generic [ref=e187]:
+          - button "✎" [ref=e188]
+          - button "✕" [ref=e189]
+      - generic [ref=e190]:
+        - link "test test" [ref=e191] [cursor=pointer]:
+          - /url: /repos/ebf73f12-cdc4-465f-9b28-b1da484a2ddc
+          - paragraph [ref=e192]: test
+          - paragraph [ref=e193]: test
+        - generic [ref=e196]:
+          - button "✎" [ref=e197]
+          - button "✕" [ref=e198]
+      - generic [ref=e199]:
+        - link "test test" [ref=e200] [cursor=pointer]:
+          - /url: /repos/32faa7b1-24ab-4310-9471-59edd52aa38e
+          - paragraph [ref=e201]: test
+          - paragraph [ref=e202]: test
+        - generic [ref=e205]:
+          - button "✎" [ref=e206]
+          - button "✕" [ref=e207]
+      - generic [ref=e208]:
+        - link "Test_B_HR HR" [ref=e209] [cursor=pointer]:
+          - /url: /repos/d77c5b37-a388-4110-8f89-912a69f6a749
+          - paragraph [ref=e210]: Test_B_HR
+          - paragraph [ref=e211]: HR
+        - generic [ref=e214]:
+          - button "✎" [ref=e215]
+          - button "✕" [ref=e216]
+      - generic [ref=e217]:
+        - link "Test_B_HR HR" [ref=e218] [cursor=pointer]:
+          - /url: /repos/d36ad16e-60dd-4717-8953-43d91eabed04
+          - paragraph [ref=e219]: Test_B_HR
+          - paragraph [ref=e220]: HR
+        - generic [ref=e223]:
+          - button "✎" [ref=e224]
+          - button "✕" [ref=e225]
+      - generic [ref=e226]:
+        - link "Test_B_HR HR" [ref=e227] [cursor=pointer]:
+          - /url: /repos/3e5cf1df-5947-43c6-a30b-3a5232be42bb
+          - paragraph [ref=e228]: Test_B_HR
+          - paragraph [ref=e229]: HR
+        - generic [ref=e232]:
+          - button "✎" [ref=e233]
+          - button "✕" [ref=e234]
+      - generic [ref=e235]:
+        - link "Test_Clean_Mei Mei" [ref=e236] [cursor=pointer]:
+          - /url: /repos/edece84f-65df-442b-8a05-2b10e56807fc
+          - paragraph [ref=e237]: Test_Clean_Mei
+          - paragraph [ref=e238]: Mei
+        - generic [ref=e241]:
+          - button "✎" [ref=e242]
+          - button "✕" [ref=e243]
+      - generic [ref=e244]:
+        - link "Test_B_HR HR" [ref=e245] [cursor=pointer]:
+          - /url: /repos/521ad59c-0563-4b21-a587-1195600a9758
+          - paragraph [ref=e246]: Test_B_HR
+          - paragraph [ref=e247]: HR
+        - generic [ref=e250]:
+          - button "✎" [ref=e251]
+          - button "✕" [ref=e252]
+      - generic [ref=e253]:
+        - link "Test_B_HR HR" [ref=e254] [cursor=pointer]:
+          - /url: /repos/85054cb4-f547-409e-b223-98b3abfa5426
+          - paragraph [ref=e255]: Test_B_HR
+          - paragraph [ref=e256]: HR
+        - generic [ref=e259]:
+          - button "✎" [ref=e260]
+          - button "✕" [ref=e261]
+      - generic [ref=e262]:
+        - link "Test_C_Mei Mei" [ref=e263] [cursor=pointer]:
+          - /url: /repos/71109f31-119b-4561-a127-ef2434bf4c18
+          - paragraph [ref=e264]: Test_C_Mei
+          - paragraph [ref=e265]: Mei
+        - generic [ref=e268]:
+          - button "✎" [ref=e269]
+          - button "✕" [ref=e270]
+      - generic [ref=e271]:
+        - link "Test_B_HR HR" [ref=e272] [cursor=pointer]:
+          - /url: /repos/ac76132a-ae04-4ea1-8027-e09c0ad54e42
+          - paragraph [ref=e273]: Test_B_HR
+          - paragraph [ref=e274]: HR
+        - generic [ref=e277]:
+          - button "✎" [ref=e278]
+          - button "✕" [ref=e279]
+      - generic [ref=e280]:
+        - link "Test_C_Mei Mei" [ref=e281] [cursor=pointer]:
+          - /url: /repos/dce24a4b-2f69-474e-a842-2c82d619b72f
+          - paragraph [ref=e282]: Test_C_Mei
+          - paragraph [ref=e283]: Mei
+        - generic [ref=e286]:
+          - button "✎" [ref=e287]
+          - button "✕" [ref=e288]
+      - generic [ref=e289]:
+        - link "Test_C_Mei Mei" [ref=e290] [cursor=pointer]:
+          - /url: /repos/f251c351-1080-4f29-a220-895a579a851d
+          - paragraph [ref=e291]: Test_C_Mei
+          - paragraph [ref=e292]: Mei
+        - generic [ref=e295]:
+          - button "✎" [ref=e296]
+          - button "✕" [ref=e297]
+      - generic [ref=e298]:
+        - link "Test_D_Zhu Zhu" [ref=e299] [cursor=pointer]:
+          - /url: /repos/8337fa3a-3c52-470c-82a2-f8ec9abc0445
+          - paragraph [ref=e300]: Test_D_Zhu
+          - paragraph [ref=e301]: Zhu
+        - generic [ref=e304]:
+          - button "✎" [ref=e305]
+          - button "✕" [ref=e306]
+      - generic [ref=e307]:
+        - link "Test_C_Mei Mei" [ref=e308] [cursor=pointer]:
+          - /url: /repos/910e11b8-6cce-40a7-af05-9a86daabc90b
+          - paragraph [ref=e309]: Test_C_Mei
+          - paragraph [ref=e310]: Mei
+        - generic [ref=e313]:
+          - button "✎" [ref=e314]
+          - button "✕" [ref=e315]
+      - generic [ref=e316]:
+        - link "Test_B_HR HR" [ref=e317] [cursor=pointer]:
+          - /url: /repos/24e7e2c4-56b9-4b1c-bb9d-150e7503e8a7
+          - paragraph [ref=e318]: Test_B_HR
+          - paragraph [ref=e319]: HR
+        - generic [ref=e322]:
+          - button "✎" [ref=e323]
+          - button "✕" [ref=e324]
+      - generic [ref=e325]:
+        - link "Test_B_HR HR" [ref=e326] [cursor=pointer]:
+          - /url: /repos/d43e1140-a50b-4c36-b925-2f50080853aa
+          - paragraph [ref=e327]: Test_B_HR
+          - paragraph [ref=e328]: HR
+        - generic [ref=e331]:
+          - button "✎" [ref=e332]
+          - button "✕" [ref=e333]
+      - generic [ref=e334]:
+        - link "Test_A_IC IC" [ref=e335] [cursor=pointer]:
+          - /url: /repos/664c6f9c-db6b-4ce0-aec8-ad68e7e71671
+          - paragraph [ref=e336]: Test_A_IC
+          - paragraph [ref=e337]: IC
+        - generic [ref=e340]:
+          - button "✎" [ref=e341]
+          - button "✕" [ref=e342]
+      - generic [ref=e343]:
+        - link "Test_A_IC IC" [ref=e344] [cursor=pointer]:
+          - /url: /repos/625c6c3a-a2e3-4317-b101-5651c402b2ed
+          - paragraph [ref=e345]: Test_A_IC
+          - paragraph [ref=e346]: IC
+        - generic [ref=e349]:
+          - button "✎" [ref=e350]
+          - button "✕" [ref=e351]
+      - generic [ref=e352]:
+        - link "Test_A_IC IC" [ref=e353] [cursor=pointer]:
+          - /url: /repos/ab4cc7fb-831c-4939-833f-35b251a37f37
+          - paragraph [ref=e354]: Test_A_IC
+          - paragraph [ref=e355]: IC
+        - generic [ref=e358]:
+          - button "✎" [ref=e359]
+          - button "✕" [ref=e360]
+      - generic [ref=e361]:
+        - link "Test_A_IC IC" [ref=e362] [cursor=pointer]:
+          - /url: /repos/eda4f18d-0fd0-47ab-9fc8-1d408890e79c
+          - paragraph [ref=e363]: Test_A_IC
+          - paragraph [ref=e364]: IC
+        - generic [ref=e367]:
+          - button "✎" [ref=e368]
+          - button "✕" [ref=e369]
+      - generic [ref=e370]:
+        - link "Test_A_IC IC" [ref=e371] [cursor=pointer]:
+          - /url: /repos/86cc23b9-73a6-4dd5-b050-3ec82328b8e7
+          - paragraph [ref=e372]: Test_A_IC
+          - paragraph [ref=e373]: IC
+        - generic [ref=e376]:
+          - button "✎" [ref=e377]
+          - button "✕" [ref=e378]
+      - generic [ref=e379]:
+        - link "Test_B_HR HR" [ref=e380] [cursor=pointer]:
+          - /url: /repos/950c3a83-e3c2-4fd0-93c6-294f554abf58
+          - paragraph [ref=e381]: Test_B_HR
+          - paragraph [ref=e382]: HR
+        - generic [ref=e385]:
+          - button "✎" [ref=e386]
+          - button "✕" [ref=e387]
+      - generic [ref=e388]:
+        - link "Test_B_HR HR" [ref=e389] [cursor=pointer]:
+          - /url: /repos/eec2454c-c09c-42c4-adcf-d14e135048cb
+          - paragraph [ref=e390]: Test_B_HR
+          - paragraph [ref=e391]: HR
+        - generic [ref=e394]:
+          - button "✎" [ref=e395]
+          - button "✕" [ref=e396]
+      - generic [ref=e397]:
+        - link "Test_A_IC IC" [ref=e398] [cursor=pointer]:
+          - /url: /repos/d09b2c46-bd00-48f1-89f1-d67704b29a0d
+          - paragraph [ref=e399]: Test_A_IC
+          - paragraph [ref=e400]: IC
+        - generic [ref=e403]:
+          - button "✎" [ref=e404]
+          - button "✕" [ref=e405]
+      - generic [ref=e406]:
+        - link "Test_A_IC IC" [ref=e407] [cursor=pointer]:
+          - /url: /repos/49f6c6f5-ecec-4eea-8d6f-3f35071268a5
+          - paragraph [ref=e408]: Test_A_IC
+          - paragraph [ref=e409]: IC
+        - generic [ref=e412]:
+          - button "✎" [ref=e413]
+          - button "✕" [ref=e414]
+      - generic [ref=e415]:
+        - link "Test_A_IC IC" [ref=e416] [cursor=pointer]:
+          - /url: /repos/4c5621d3-29aa-451b-9b7b-2ecf53d07b0b
+          - paragraph [ref=e417]: Test_A_IC
+          - paragraph [ref=e418]: IC
+        - generic [ref=e421]:
+          - button "✎" [ref=e422]
+          - button "✕" [ref=e423]
+      - generic [ref=e424]:
+        - link "Test_A_IC IC" [ref=e425] [cursor=pointer]:
+          - /url: /repos/1603cf2e-fdbc-43fd-a4b6-dcb1f6005ca4
+          - paragraph [ref=e426]: Test_A_IC
+          - paragraph [ref=e427]: IC
+        - generic [ref=e430]:
+          - button "✎" [ref=e431]
+          - button "✕" [ref=e432]
+      - generic [ref=e433]:
+        - link "Test_A_IC IC" [ref=e434] [cursor=pointer]:
+          - /url: /repos/a6105713-b7d4-46cc-8ef3-ea8f50699864
+          - paragraph [ref=e435]: Test_A_IC
+          - paragraph [ref=e436]: IC
+        - generic [ref=e439]:
+          - button "✎" [ref=e440]
+          - button "✕" [ref=e441]
+      - generic [ref=e442]:
+        - link "DebugTest2 Test" [ref=e443] [cursor=pointer]:
+          - /url: /repos/e8869ea0-26b4-4d0f-adaf-1f0247af0c8f
+          - paragraph [ref=e444]: DebugTest2
+          - paragraph [ref=e445]: Test
+        - generic [ref=e448]:
+          - button "✎" [ref=e449]
+          - button "✕" [ref=e450]
+      - generic [ref=e451]:
+        - link "TestA_Ã·ÊéÑ©ÔøÑÅÐý Ã·ÊéÑ©ÔøÑÅÐý" [ref=e452] [cursor=pointer]:
+          - /url: /repos/6b7dd040-459a-42d2-85c2-e4865f745ca1
+          - paragraph [ref=e453]: TestA_Ã·ÊéÑ©ÔøÑÅÐý
+          - paragraph [ref=e454]: Ã·ÊéÑ©ÔøÑÅÐý
+        - generic [ref=e457]:
+          - button "✎" [ref=e458]
+          - button "✕" [ref=e459]
+      - generic [ref=e460]:
+        - link "TestA_梅书雪曾雅旋 梅书雪曾雅旋" [ref=e461] [cursor=pointer]:
+          - /url: /repos/dde99c98-bb1d-47c1-9d9b-880a89dbee3c
+          - paragraph [ref=e462]: TestA_梅书雪曾雅旋
+          - paragraph [ref=e463]: 梅书雪曾雅旋
+        - generic [ref=e466]:
+          - button "✎" [ref=e467]
+          - button "✕" [ref=e468]
+      - generic [ref=e469]:
+        - link "TestA_梅书雪曾雅旋 梅书雪曾雅旋" [ref=e470] [cursor=pointer]:
+          - /url: /repos/aeaecc02-7015-48a6-b710-a74e71ea6c78
+          - paragraph [ref=e471]: TestA_梅书雪曾雅旋
+          - paragraph [ref=e472]: 梅书雪曾雅旋
+        - generic [ref=e475]:
+          - button "✎" [ref=e476]
+          - button "✕" [ref=e477]
+      - generic [ref=e478]:
+        - link "BranchTestÐì½õÁú Ðì½õÁú" [ref=e479] [cursor=pointer]:
+          - /url: /repos/3b5cbd71-7fb1-4025-9f00-7ef97a447133
+          - paragraph [ref=e480]: BranchTestÐì½õÁú
+          - paragraph [ref=e481]: Ðì½õÁú
+        - generic [ref=e484]:
+          - button "✎" [ref=e485]
+          - button "✕" [ref=e486]
+      - generic [ref=e487]:
+        - link "LLM²âÊÔµ¼Èë Ðì½õÁú" [ref=e488] [cursor=pointer]:
+          - /url: /repos/5728d337-4afc-4390-959b-4a652fda32bb
+          - paragraph [ref=e489]: LLM²âÊÔµ¼Èë
+          - paragraph [ref=e490]: Ðì½õÁú
+        - generic [ref=e493]:
+          - button "✎" [ref=e494]
+          - button "✕" [ref=e495]
+      - generic [ref=e496]:
+        - link "Phase4²âÊÔµ¼Èë Ðì½õÁú" [ref=e497] [cursor=pointer]:
+          - /url: /repos/71858cb6-3325-4e95-a024-849f4941c0c5
+          - paragraph [ref=e498]: Phase4²âÊÔµ¼Èë
+          - paragraph [ref=e499]: Ðì½õÁú
+        - generic [ref=e502]:
+          - button "✎" [ref=e503]
+          - button "✕" [ref=e504]
+      - generic [ref=e505]:
+        - link "Ðì½õÁúÁÄÌì¼ÇÂ¼²âÊÔ Ðì½õÁú" [ref=e506] [cursor=pointer]:
+          - /url: /repos/e14b9834-b24e-478d-8670-5d9417a8e441
+          - paragraph [ref=e507]: Ðì½õÁúÁÄÌì¼ÇÂ¼²âÊÔ
+          - paragraph [ref=e508]: Ðì½õÁú
+        - generic [ref=e511]:
+          - button "✎" [ref=e512]
+          - button "✕" [ref=e513]

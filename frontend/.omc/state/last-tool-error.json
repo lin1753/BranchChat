@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd D:/Project/ChatBranch/backend && source .venv/Scripts/activate 2>/dev/null; python -c \\\"from app.main import app; print('Backend imports OK')\\\" 2>&1\",\"timeout\":30000,\"description\":\"Test...",
+  "error": "Exit code 1\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n    from app.main import app; print('Backend imports OK')\r\n    ^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\Project\\ChatBranch\\backend\\app\\main.py\", line 61, in <module>\r\n    app = create_app()\r\n  File \"D:\\Project\\ChatBranch\\backend\\app\\main.py\", line 56, in create_app\r\n    app.include_router(commits, prefix=\"/api/commits\")\r\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\Project\\ChatBranch\\backend...",
+  "timestamp": "2026-05-16T11:01:30.755Z",
+  "retry_count": 1
+}

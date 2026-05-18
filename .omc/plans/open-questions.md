@@ -1,0 +1,4 @@
+### [Frontend UI Refactor] - 2026-05-04
+- [ ] Should the timeline cross intersection be exactly centered on the selected node, or should the selected node scroll to the intersection point? — Affects implementation complexity and UX feel. Option A (node scrolls to fixed intersection) is simpler. Option B (intersection follows node) feels more organic but is harder to animate smoothly.
+- [ ] Should the horizontal timeline "freeze" when viewing vertical topics (i.e., prevent drill-up while a topic is selected), or should the user be able to drill back up while topics are visible? — Affects state management logic and UX
+- [ ] Should there be a "minimal accent color" beyond black/white/gray (e.g., a very subtle blue or amber for active states), or should it be purely monochrome? — Affects the CSS token design; the user specified "bright minimal" and Apple/Linear both use very subtle accent colors

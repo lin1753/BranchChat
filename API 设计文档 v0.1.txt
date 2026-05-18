@@ -1,0 +1,762 @@
+API 设计文档 v0.1
+目标：
+
+定义本地优先 MVP 的后端接口
+让 Claude Code 可以直接据此实现 router / schema / service 调用
+保持接口数量少、语义清晰、便于前端接入
+只覆盖 MVP 主链路：导入 → timeline → snapshot → branch → diff
+1. 设计原则
+1.1 面向资源设计
+接口围绕这些核心资源展开：
+
+repo
+import
+snapshot
+branch
+diff_report
+1.2 返回结构统一
+所有成功响应尽量统一为：
+
+json
+ 
+{
+  "data": ...
+}
+所有错误响应统一为：
+
+json
+ 
+{
+  "error": {
+    "code": "string_code",
+    "message": "human readable message"
+  }
+}
+1.3 不直接暴露 ORM 结构
+API 返回的是前端友好的响应结构，不要求和数据库字段一一对应。
+
+1.4 第一版少接口、强闭环
+MVP 只保留必要接口，不做：
+
+删除 repo
+编辑 snapshot
+重跑 diff
+多 branch 比较
+搜索接口
+2. 通用约定
+2.1 Base URL
+本地开发默认：
+
+text
+ 
+http://localhost:8000
+API 前缀：
+
+text
+ 
+/api
+2.2 Content-Type
+JSON 接口
+application/json
+
+文件上传接口
+multipart/form-data
+
+2.3 时间格式
+统一使用 ISO 8601：
+
+json
+ 
+"2024-06-14T23:42:00Z"
+2.4 ID 格式
+统一 UUID 字符串：
+
+json
+ 
+"6b0f3d4a-4d2e-4d8a-b5d2-9f0f2a4d1e77"
+3. 错误码规范
+建议统一错误码：
+
+not_found
+validation_error
+import_failed
+llm_provider_error
+branch_state_error
+conflict
+internal_error
+示例：
+
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Snapshot not found"
+  }
+}
+4. 接口总览
+MVP 接口共 9 个：
+
+GET /health
+POST /api/imports
+GET /api/repos
+GET /api/repos/{repo_id}
+GET /api/repos/{repo_id}/timeline
+GET /api/snapshots/{snapshot_id}
+POST /api/branches
+GET /api/branches/{branch_id}
+GET /api/branches/{branch_id}/messages
+POST /api/branches/{branch_id}/messages
+GET /api/diff-reports/{report_id}
+严格说是 11 个。
+
+5. Health API
+5.1 GET /health
+作用
+服务健康检查。
+
+请求
+无
+
+响应 200
+json
+ 
+{
+  "data": {
+    "status": "ok"
+  }
+}
+6. Import API
+6.1 POST /api/imports
+作用
+上传聊天记录文件，创建 repo，并触发导入流程。
+
+Content-Type
+multipart/form-data
+
+请求字段
+file: 文件，必填
+repo_name: string，必填
+friend_name: string，必填
+请求示例
+表单字段：
+
+text
+ 
+file = chat_export.txt
+repo_name = Alice Repo
+friend_name = Alice
+成功响应 201
+json
+ 
+{
+  "data": {
+    "repo_id": "6b0f3d4a-4d2e-4d8a-b5d2-9f0f2a4d1e77",
+    "repo_name": "Alice Repo",
+    "friend_name": "Alice",
+    "import_summary": {
+      "message_count": 248,
+      "commit_count": 12,
+      "snapshot_count": 12
+    }
+  }
+}
+失败响应 400
+json
+ 
+{
+  "error": {
+    "code": "validation_error",
+    "message": "file is required"
+  }
+}
+失败响应 500
+json
+ 
+{
+  "error": {
+    "code": "import_failed",
+    "message": "Failed to parse uploaded chat file"
+  }
+}
+Claude Code 实现要求
+第一版同步执行导入流程
+返回导入结果，不做异步 job polling
+7. Repo APIs
+7.1 GET /api/repos
+作用
+获取 repo 列表。
+
+请求
+无
+
+成功响应 200
+json
+ 
+{
+  "data": [
+    {
+      "id": "6b0f3d4a-4d2e-4d8a-b5d2-9f0f2a4d1e77",
+      "name": "Alice Repo",
+      "friend_name": "Alice",
+      "status": "active",
+      "created_at": "2024-06-15T10:00:00Z",
+      "updated_at": "2024-06-15T10:05:00Z",
+      "stats": {
+        "message_count": 248,
+        "commit_count": 12,
+        "branch_count": 2
+      }
+    }
+  ]
+}
+7.2 GET /api/repos/{repo_id}
+作用
+获取单个 repo 详情。
+
+路径参数
+repo_id: UUID
+成功响应 200
+json
+ 
+{
+  "data": {
+    "id": "6b0f3d4a-4d2e-4d8a-b5d2-9f0f2a4d1e77",
+    "name": "Alice Repo",
+    "friend_name": "Alice",
+    "description": null,
+    "source_type": "imported_chat",
+    "default_branch_name": "main",
+    "status": "active",
+    "created_at": "2024-06-15T10:00:00Z",
+    "updated_at": "2024-06-15T10:05:00Z",
+    "stats": {
+      "message_count": 248,
+      "commit_count": 12,
+      "snapshot_count": 12,
+      "branch_count": 2
+    }
+  }
+}
+失败响应 404
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Repo not found"
+  }
+}
+7.3 GET /api/repos/{repo_id}/timeline
+作用
+获取 repo 的 main timeline。
+
+路径参数
+repo_id: UUID
+成功响应 200
+json
+ 
+{
+  "data": {
+    "repo": {
+      "id": "6b0f3d4a-4d2e-4d8a-b5d2-9f0f2a4d1e77",
+      "name": "Alice Repo",
+      "friend_name": "Alice"
+    },
+    "timeline": [
+      {
+        "commit_id": "c1",
+        "snapshot_id": "s1",
+        "commit_index": 1,
+        "title": "深夜聊工作压力",
+        "summary": "从日常问候进入工作状态讨论。",
+        "timestamp_start": "2024-06-14T22:10:00Z",
+        "timestamp_end": "2024-06-14T23:42:00Z",
+        "ending_type": "natural_end",
+        "relationship_state": {
+          "intimacy": "medium",
+          "initiative_balance": "slightly_user_led",
+          "tension": "low",
+          "reply_heat": "high"
+        }
+      },
+      {
+        "commit_id": "c2",
+        "snapshot_id": "s2",
+        "commit_index": 2,
+        "title": "聊换城市的可能性",
+        "summary": "对方首次明确提到换城市。",
+        "timestamp_start": "2024-06-16T20:00:00Z",
+        "timestamp_end": "2024-06-16T21:00:00Z",
+        "ending_type": "weak_end",
+        "relationship_state": {
+          "intimacy": "high",
+          "initiative_balance": "balanced",
+          "tension": "low",
+          "reply_heat": "high"
+        }
+      }
+    ]
+  }
+}
+说明
+timeline 返回的是前端展示友好的摘要，不返回完整 snapshot。
+
+8. Snapshot API
+8.1 GET /api/snapshots/{snapshot_id}
+作用
+获取某个 snapshot 的完整详情。
+
+路径参数
+snapshot_id: UUID
+成功响应 200
+json
+ 
+{
+  "data": {
+    "id": "s1",
+    "repo_id": "r1",
+    "commit_id": "c1",
+    "branch_name": "main",
+    "timestamp_start": "2024-06-14T22:10:00Z",
+    "timestamp_end": "2024-06-14T23:42:00Z",
+    "source_type": "real_chat",
+
+    "session_summary": {
+      "title": "深夜聊工作压力与换城市想法",
+      "summary": "本次对话从日常问候进入对工作状态的讨论。"
+    },
+
+    "relationship_state": {
+      "intimacy": "high",
+      "initiative_balance": "slightly_user_led",
+      "tension": "low",
+      "reply_heat": "high",
+      "intimacy_score": 0.78,
+      "initiative_balance_score": 0.42,
+      "tension_score": 0.18,
+      "reply_heat_score": 0.81
+    },
+
+    "persona_state": {
+      "tone": ["认真", "克制", "愿意展开"],
+      "response_style": {
+        "length": "medium",
+        "humor": "low",
+        "emotional_openness": "medium_high"
+      },
+      "notable_patterns": [
+        "在涉及未来规划时回复更长"
+      ]
+    },
+
+    "shared_memory": {
+      "known_facts": [
+        "对方近期工作压力较大"
+      ],
+      "shared_topics": [
+        "工作压力",
+        "未来规划"
+      ],
+      "inside_jokes_or_patterns": [],
+      "important_past_events": []
+    },
+
+    "unresolved_state": {
+      "open_loops": [
+        "对方提到想换城市，但没有继续展开"
+      ],
+      "latent_tensions": [],
+      "pending_topics": [
+        "是否真的打算离职"
+      ],
+      "ending_type": "natural_end"
+    },
+
+    "world_boundary": {
+      "knowledge_cutoff_commit": "c1",
+      "knowledge_cutoff_time": "2024-06-14T23:42:00Z",
+      "forbidden_future_access": true
+    },
+
+    "evidence_refs": {
+      "key_message_ids": ["m1", "m2", "m3"],
+      "signal_summary": {
+        "avg_reply_length_change": "+32%",
+        "user_initiation_ratio": 0.58
+      },
+      "llm_reasoning_summary": "对方在未来规划话题上明显展开。"
+    }
+  }
+}
+失败响应 404
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Snapshot not found"
+  }
+}
+9. Branch APIs
+9.1 POST /api/branches
+作用
+从某个 snapshot 创建 branch。
+
+请求体
+json
+ 
+{
+  "repo_id": "r1",
+  "base_snapshot_id": "s1"
+}
+成功响应 201
+json
+ 
+{
+  "data": {
+    "id": "b1",
+    "repo_id": "r1",
+    "name": "branch_001",
+    "base_snapshot_id": "s1",
+    "base_commit_id": "c1",
+    "status": "active",
+    "created_at": "2024-06-20T10:00:00Z"
+  }
+}
+失败响应 400
+json
+ 
+{
+  "error": {
+    "code": "validation_error",
+    "message": "base_snapshot_id is required"
+  }
+}
+失败响应 404
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Base snapshot not found"
+  }
+}
+9.2 GET /api/branches/{branch_id}
+作用
+获取 branch 基本信息和起点上下文摘要。
+
+路径参数
+branch_id: UUID
+成功响应 200
+json
+ 
+{
+  "data": {
+    "id": "b1",
+    "repo_id": "r1",
+    "name": "branch_001",
+    "status": "active",
+    "created_at": "2024-06-20T10:00:00Z",
+    "ended_at": null,
+    "ending_reason": null,
+    "ending_summary": null,
+    "base_snapshot": {
+      "id": "s1",
+      "session_title": "深夜聊工作压力与换城市想法",
+      "timestamp_end": "2024-06-14T23:42:00Z",
+      "relationship_state": {
+        "intimacy": "high",
+        "initiative_balance": "slightly_user_led",
+        "tension": "low",
+        "reply_heat": "high"
+      },
+      "unresolved_state": {
+        "open_loops": [
+          "对方提到想换城市，但没有继续展开"
+        ],
+        "pending_topics": [
+          "是否真的打算离职"
+        ]
+      }
+    }
+  }
+}
+9.3 GET /api/branches/{branch_id}/messages
+作用
+获取 branch 消息列表。
+
+路径参数
+branch_id: UUID
+成功响应 200
+json
+ 
+{
+  "data": {
+    "branch_id": "b1",
+    "messages": [
+      {
+        "id": "bm1",
+        "sender_role": "user",
+        "message_text": "你那天说想换城市，后来有想清楚吗？",
+        "sequence_no": 1,
+        "sent_at": "2024-06-20T10:01:00Z"
+      },
+      {
+        "id": "bm2",
+        "sender_role": "agent",
+        "message_text": "也没完全想清楚，就是最近确实有点想离开现在这个环境。",
+        "sequence_no": 2,
+        "sent_at": "2024-06-20T10:01:05Z"
+      }
+    ]
+  }
+}
+9.4 POST /api/branches/{branch_id}/messages
+作用
+用户在 branch 中发送一条消息，系统生成 agent 回复。
+
+路径参数
+branch_id: UUID
+请求体
+json
+ 
+{
+  "message": "你那天说想换城市，后来有想清楚吗？"
+}
+成功响应 200（branch 未结束）
+json
+ 
+{
+  "data": {
+    "branch_id": "b1",
+    "user_message": {
+      "id": "bm1",
+      "sender_role": "user",
+      "message_text": "你那天说想换城市，后来有想清楚吗？",
+      "sequence_no": 1,
+      "sent_at": "2024-06-20T10:01:00Z"
+    },
+    "agent_message": {
+      "id": "bm2",
+      "sender_role": "agent",
+      "message_text": "也没完全想清楚，就是最近确实有点想离开现在这个环境。",
+      "sequence_no": 2,
+      "sent_at": "2024-06-20T10:01:05Z"
+    },
+    "branch_state": {
+      "status": "active",
+      "ended": false
+    }
+  }
+}
+成功响应 200（branch 已结束）
+json
+ 
+{
+  "data": {
+    "branch_id": "b1",
+    "user_message": {
+      "id": "bm5",
+      "sender_role": "user",
+      "message_text": "如果你真的想走，我还挺想知道你会去哪。",
+      "sequence_no": 5,
+      "sent_at": "2024-06-20T10:03:00Z"
+    },
+    "agent_message": {
+      "id": "bm6",
+      "sender_role": "agent",
+      "message_text": "可能还是会往南边想吧，不过现在也只是想法。",
+      "sequence_no": 6,
+      "sent_at": "2024-06-20T10:03:05Z"
+    },
+    "branch_state": {
+      "status": "ended",
+      "ended": true,
+      "ending_reason": "topic_closure",
+      "ending_summary": "围绕换城市话题形成了更完整的闭环。"
+    },
+    "diff_report_id": "d1"
+  }
+}
+失败响应 404
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Branch not found"
+  }
+}
+失败响应 409
+json
+ 
+{
+  "error": {
+    "code": "conflict",
+    "message": "Branch has already ended"
+  }
+}
+失败响应 500
+json
+ 
+{
+  "error": {
+    "code": "llm_provider_error",
+    "message": "Failed to generate branch reply"
+  }
+}
+10. Diff Report API
+10.1 GET /api/diff-reports/{report_id}
+作用
+获取 branch 结束后的 diff 报告。
+
+路径参数
+report_id: UUID
+成功响应 200
+json
+ 
+{
+  "data": {
+    "id": "d1",
+    "repo_id": "r1",
+    "branch_id": "b1",
+    "base_snapshot_id": "s1",
+    "report_summary": "该分支在换城市话题上形成了比主线更深入的展开，关系热度略高于主线。",
+
+    "trajectory_diff": {
+      "intimacy": {
+        "main": "medium_high",
+        "branch": "high"
+      },
+      "initiative_balance": {
+        "main": "slightly_user_led",
+        "branch": "balanced"
+      },
+      "tension": {
+        "main": "low",
+        "branch": "low"
+      },
+      "reply_heat": {
+        "main": "medium",
+        "branch": "high"
+      }
+    },
+
+    "key_divergence_points": [
+      {
+        "title": "用户直接承接未完成话题",
+        "description": "branch 中用户直接追问换城市想法，使对方更自然展开。"
+      }
+    ],
+
+    "communication_biases": [
+      {
+        "title": "主线中未继续追问",
+        "description": "主线在对方抛出换城市想法后没有形成后续承接，可能错过了进一步展开的机会。"
+      }
+    ],
+
+    "repair_suggestions": [
+      {
+        "title": "承接未完成话题",
+        "description": "如果现实中出现类似表达，可以用轻追问方式继续，而不是立刻切回日常话题。"
+      }
+    ],
+
+    "full_report": {
+      "narrative_summary": "该 branch 没有明显改变人格基调，但通过更及时地承接 open loop，形成了更完整的主题闭环。"
+    },
+
+    "created_at": "2024-06-20T10:10:00Z"
+  }
+}
+失败响应 404
+json
+ 
+{
+  "error": {
+    "code": "not_found",
+    "message": "Diff report not found"
+  }
+}
+11. Schema 设计建议
+下面是建议给 Claude Code 的 schema 列表。
+
+11.1 通用响应 schema
+ErrorResponse
+json
+ 
+{
+  "error": {
+    "code": "string",
+    "message": "string"
+  }
+}
+SuccessResponse[T]
+json
+ 
+{
+  "data": {}
+}
+11.2 Import 相关 schema
+ImportResponse
+ImportSummarySchema
+11.3 Repo 相关 schema
+RepoListItemSchema
+RepoDetailSchema
+RepoStatsSchema
+TimelineItemSchema
+TimelineResponseSchema
+11.4 Snapshot 相关 schema
+SnapshotDetailResponse
+SessionSummarySchema
+RelationshipStateSchema
+PersonaStateSchema
+SharedMemorySchema
+UnresolvedStateSchema
+WorldBoundarySchema
+EvidenceRefsSchema
+11.5 Branch 相关 schema
+CreateBranchRequest
+BranchResponse
+BranchMessageSchema
+BranchMessagesResponse
+SendBranchMessageRequest
+SendBranchMessageResponse
+11.6 Diff 相关 schema
+DiffReportResponse
+TrajectoryDiffSchema
+DivergencePointSchema
+CommunicationBiasSchema
+RepairSuggestionSchema
+12. Claude Code 实现要求
+12.1 所有接口统一返回 data 或 error
+不要混用裸 JSON 和自定义格式。
+
+12.2 路由层不要直接返回 ORM 对象
+必须通过 response schema 转换。
+
+12.3 branch 发消息接口必须支持两种结果
+branch 继续
+branch 结束并返回 diff_report_id
+12.4 timeline 接口返回摘要，不返回完整 snapshot
+完整内容由 snapshot detail 接口单独提供。
+
+12.5 import 接口第一版同步执行
+不要先做 job polling。
+
+13. MVP 验收标准
+当以下接口都能按文档返回时，说明 API 层合格：
+
+GET /health
+POST /api/imports
+GET /api/repos
+GET /api/repos/{repo_id}
+GET /api/repos/{repo_id}/timeline
+GET /api/snapshots/{snapshot_id}
+POST /api/branches
+GET /api/branches/{branch_id}
+GET /api/branches/{branch_id}/messages
+POST /api/branches/{branch_id}/messages
+GET /api/diff-reports/{report_id}

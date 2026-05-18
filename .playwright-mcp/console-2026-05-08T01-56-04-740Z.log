@@ -1,0 +1,189 @@
+[     614ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3001/:0
+[     898ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ webpack-internal:///(pages-dir-browser)/./node_modules/react-dom/cjs/react-dom-client.development.js:28004
+[    1039ms] Error: Cannot find module './778.js'
+Require stack:
+- D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js
+- D:\Project\ChatBranch\frontend\.next\server\pages\_document.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\load-components.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\utils.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\swc\options.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\swc\index.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\config.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\start-server.js
+    at Function.<anonymous> (node:internal/modules/cjs/loader:1401:15)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:57:36)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+    at Function._load (node:internal/modules/cjs/loader:1211:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1487:12)
+    at mod.require (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:68:28)
+    at require (node:internal/modules/helpers:135:16)
+    at __webpack_require__.f.require (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:190:28)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:103:40)
+    at Array.reduce (<anonymous>)
+    at __webpack_require__.e (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:102:67)
+    at Array.map (<anonymous>)
+    at __webpack_require__.X (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:154:22)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\.next\server\app\page.js:2:17444)
+    at Object.<anonymous> (file://D:\Project\ChatBranch\frontend\.next\server\app\page.js:2:17492)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1487:12)
+    at mod.require (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:68:28)
+    at require (node:internal/modules/helpers:135:16)
+    at requirePage (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require.js:99:80)
+    at loadComponentsImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\load-components.js:132:57)
+    at async DevServer.findPageComponentsImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next-server.js:899:36)
+    at async DevServer.findPageComponents (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:706:16)
+    at async DevServer.renderPageComponent (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1460:24)
+    at async DevServer.renderToResponseImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1514:32)
+    at async DevServer.pipeImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1025:25)
+    at async NextNodeServer.handleCatchallRenderRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next-server.js:393:17)
+    at async DevServer.handleRequestImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:916:17)
+    at async (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:400:20)
+    at async Span.traceAsyncFn (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\trace\trace.js:157:20)
+    at async DevServer.handleRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:396:24)
+    at async invokeRender (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:240:21)
+    at async handleRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:437:24)
+    at async requestHandlerImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:485:13)
+    at async Server.requestListener (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\start-server.js:226:13)
+[    1036ms] [LOG] [HMR] connected @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/websocket.js:45
+[    1050ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3001/favicon.ico:0
+[   50304ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:206
+[   50475ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:347
+[   50593ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:206
+[   50753ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:347
+[   50845ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:206
+[   50975ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:347
+[   51245ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3001/:0
+[   51427ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ webpack-internal:///(pages-dir-browser)/./node_modules/react-dom/cjs/react-dom-client.development.js:28004
+[   51443ms] Error: Cannot find module './778.js'
+Require stack:
+- D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js
+- D:\Project\ChatBranch\frontend\.next\server\pages\_document.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\load-components.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\utils.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\swc\options.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\swc\index.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\config.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\start-server.js
+    at Function.<anonymous> (node:internal/modules/cjs/loader:1401:15)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:57:36)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+    at Function._load (node:internal/modules/cjs/loader:1211:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1487:12)
+    at mod.require (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:68:28)
+    at require (node:internal/modules/helpers:135:16)
+    at __webpack_require__.f.require (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:190:28)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:103:40)
+    at Array.reduce (<anonymous>)
+    at __webpack_require__.e (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:102:67)
+    at Array.map (<anonymous>)
+    at __webpack_require__.X (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:154:22)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\.next\server\app\page.js:2:17444)
+    at Object.<anonymous> (file://D:\Project\ChatBranch\frontend\.next\server\app\page.js:2:17492)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1487:12)
+    at mod.require (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:68:28)
+    at require (node:internal/modules/helpers:135:16)
+    at requirePage (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require.js:99:80)
+    at loadComponentsImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\load-components.js:132:57)
+    at async DevServer.findPageComponentsImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next-server.js:899:36)
+    at async DevServer.findPageComponents (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:706:16)
+    at async DevServer.renderPageComponent (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1460:24)
+    at async DevServer.renderToResponseImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1514:32)
+    at async DevServer.pipeImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1025:25)
+    at async NextNodeServer.handleCatchallRenderRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next-server.js:393:17)
+    at async DevServer.handleRequestImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:916:17)
+    at async (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:400:20)
+    at async Span.traceAsyncFn (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\trace\trace.js:157:20)
+    at async DevServer.handleRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:396:24)
+    at async invokeRender (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:240:21)
+    at async handleRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:437:24)
+    at async requestHandlerImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:485:13)
+    at async Server.requestListener (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\start-server.js:226:13)
+[   51444ms] [LOG] [HMR] connected @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/websocket.js:45
+[   71823ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:206
+[   71942ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:347
+[   72244ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3001/:0
+[   72469ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ webpack-internal:///(pages-dir-browser)/./node_modules/react-dom/cjs/react-dom-client.development.js:28004
+[   72489ms] Error: Cannot find module './778.js'
+Require stack:
+- D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js
+- D:\Project\ChatBranch\frontend\.next\server\pages\_document.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\load-components.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\utils.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\swc\options.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\swc\index.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\config.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next.js
+- D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\start-server.js
+    at Function.<anonymous> (node:internal/modules/cjs/loader:1401:15)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:57:36)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+    at Function._load (node:internal/modules/cjs/loader:1211:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1487:12)
+    at mod.require (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:68:28)
+    at require (node:internal/modules/helpers:135:16)
+    at __webpack_require__.f.require (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:190:28)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:103:40)
+    at Array.reduce (<anonymous>)
+    at __webpack_require__.e (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:102:67)
+    at Array.map (<anonymous>)
+    at __webpack_require__.X (file://D:\Project\ChatBranch\frontend\.next\server\webpack-runtime.js:154:22)
+    at <unknown> (file://D:\Project\ChatBranch\frontend\.next\server\app\page.js:2:17444)
+    at Object.<anonymous> (file://D:\Project\ChatBranch\frontend\.next\server\app\page.js:2:17492)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1487:12)
+    at mod.require (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require-hook.js:68:28)
+    at require (node:internal/modules/helpers:135:16)
+    at requirePage (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\require.js:99:80)
+    at loadComponentsImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\load-components.js:132:57)
+    at async DevServer.findPageComponentsImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next-server.js:899:36)
+    at async DevServer.findPageComponents (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:706:16)
+    at async DevServer.renderPageComponent (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1460:24)
+    at async DevServer.renderToResponseImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1514:32)
+    at async DevServer.pipeImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:1025:25)
+    at async NextNodeServer.handleCatchallRenderRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\next-server.js:393:17)
+    at async DevServer.handleRequestImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\base-server.js:916:17)
+    at async (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:400:20)
+    at async Span.traceAsyncFn (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\trace\trace.js:157:20)
+    at async DevServer.handleRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\dev\next-dev-server.js:396:24)
+    at async invokeRender (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:240:21)
+    at async handleRequest (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:437:24)
+    at async requestHandlerImpl (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\router-server.js:485:13)
+    at async Server.requestListener (file://D:\Project\ChatBranch\frontend\node_modules\next\dist\server\lib\start-server.js:226:13)
+[   72489ms] [LOG] [HMR] connected @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/websocket.js:45
+[   74082ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:206
+[   74224ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ webpack-internal:///(pages-dir-browser)/./node_modules/next/dist/client/dev/hot-reloader/pages/hot-reloader-pages.js:347
+[   83769ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3001/:0

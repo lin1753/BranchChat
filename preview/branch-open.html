@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Branch Open Sketch</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page branch-open-page branch-open-mode">
+      <div class="top-summary">
+        <div class="name">徐锦龙</div>
+        <div class="sub">徐锦龙聊天记录</div>
+        <div class="stats">8 条消息　5 个会话　3 个分支</div>
+      </div>
+
+      <div class="timeline-stage timeline-stage-branchopen">
+        <div class="timeline-fixed-line"></div>
+        <div class="timeline-viewport js-wheel-scroll">
+          <div class="timeline-nodes-track">
+            <div class="timeline-node selected" style="left: 260px;"><div class="timeline-core"></div></div>
+            <div class="timeline-node" style="left: 620px;"><div class="timeline-core"></div></div>
+            <div class="timeline-node" style="left: 980px;"><div class="timeline-core"></div></div>
+            <div class="timeline-node" style="left: 1320px;"><div class="timeline-core"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="branch-cross-meta">
+        <div class="branch-cross-date">2026.5.1</div>
+      </div>
+
+      <div class="branch-stage branch-stage-visible">
+        <div class="branch-fixed-line"></div>
+
+        <div class="branch-viewport js-branch-wheel-scroll">
+          <div class="branch-nodes-track">
+            <div class="branch-topic is-above-cross" style="top: 40px;">
+              <button class="branch-node branch-node-clickable"></button>
+              <div class="branch-topic-time">清晨</div>
+            </div>
+
+            <div class="branch-topic is-above-cross" style="top: 150px;">
+              <button class="branch-node branch-node-clickable"></button>
+              <div class="branch-topic-time">更早</div>
+            </div>
+
+            <div class="branch-topic is-below-cross selected" style="top: 340px;">
+              <button class="branch-node branch-node-clickable active"></button>
+              <div class="branch-topic-time">上午 9:00</div>
+            </div>
+
+            <div class="branch-topic is-below-cross" style="top: 520px;">
+              <button class="branch-node branch-node-clickable"></button>
+              <div class="branch-topic-time">中午 12:00</div>
+            </div>
+
+            <div class="branch-topic is-below-cross" style="top: 700px;">
+              <button class="branch-node branch-node-clickable"></button>
+              <div class="branch-topic-time">下午 1:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch-chat-fixed">
+          <div class="topic-summary-inline visible">
+            这段对话集中在换城市的初步动机、工作疲惫感以及对环境变化的期待，情绪表达更直接，也出现了对未来生活方式的模糊设想。
+          </div>
+
+          <div class="chat-panel visible">
+            <div class="chat-messages">
+              <div class="chat-message friend">也没想太清楚，就是觉得现在这份工作有点累了，想换个环境试试。</div>
+              <div class="chat-message user">那你比较想去哪个城市？</div>
+              <div class="chat-message friend">杭州吧，那边互联网公司多，机会也多一些。不过成都也挺好的，生活节奏慢。</div>
+            </div>
+            <div class="chat-composer">
+              <input placeholder="继续这条平行时空对话..." />
+              <button>发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">预览页 2：摘要只在 chat 区上方</div>
+    </div>
+
+    <script src="./timeline-scroll.js"></script>
+  </body>
+</html>
