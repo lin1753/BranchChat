@@ -8,6 +8,7 @@ import {
   createBranch,
   getCommitTopics,
   sendBranchMessage,
+  streamBranchMessage,
   deleteRepo,
   TimelineItem,
   TopicGroup,
@@ -165,8 +166,13 @@ export default function RepoPage() {
         getRepo(repoId),
         getRepoTimeline(repoId),
       ]);
+      console.log("[doInit] repoDetail:", repoDetail);
+      console.log("[doInit] stats:", repoDetail.stats);
+      console.log("[doInit] timelineData:", timelineData);
       const nodes = timelineToMainNodes(timelineData.timeline, repoId);
+      console.log("[doInit] mainNodes:", nodes.length, nodes);
       if (nodes.length === 0) {
+        console.warn("[doInit] No timeline nodes — will show empty state");
         setMainNodes([]);
         setRepoInfo({ ...EMPTY_REPO, name: repoDetail.friend_name || repoDetail.name });
         setPageStatus("empty");
@@ -230,8 +236,12 @@ export default function RepoPage() {
       try {
         // Load topic groups from commit messages (LLM-segmented)
         const topicData = await getCommitTopics(nodeId);
+        console.log("[handleMainNodeClick] commitTopics for", nodeId, ":", topicData);
         if (topicData.topics && topicData.topics.length > 0) {
           setBranchTopics(topicsToBranchTopics(topicData.topics, 100));
+          console.log("[handleMainNodeClick] branchTopics set:", topicData.topics.length, "topics");
+        } else {
+          console.warn("[handleMainNodeClick] No topics returned for commit", nodeId);
         }
       } catch (err) {
         const msg = err instanceof ApiError ? err.message : "加载消息失败";
@@ -256,6 +266,63 @@ export default function RepoPage() {
     async (text: string) => {
       const newMsg: Message = { id: `u${Date.now()}`, role: "user", text };
       setChatMessages((prev) => [...prev, newMsg]);
+
+      const doStreamSend = async (branchId: string) => {
+        setSendLoading(true);
+        // Placeholder for streaming reply
+        const placeholderId = `f${Date.now()}`;
+        const placeholderMsg: Message = { id: placeholderId, role: "friend", text: "" };
+        setChatMessages((prev) => [...prev, placeholderMsg]);
+
+        try {
+          for await (const event of streamBranchMessage(branchId, text)) {
+            switch (event.type) {
+              case "chunk":
+                // Accumulate text chunks into placeholder
+                setChatMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === placeholderId
+                      ? { ...m, text: m.text + (event.text || "") }
+                      : m,
+                  ),
+                );
+                break;
+              case "reply_complete":
+                // Replace placeholder with final message
+                setChatMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === placeholderId
+                      ? {
+                          id: event.id || placeholderId,
+                          role: "friend" as const,
+                          text: event.message_text || m.text,
+                        }
+                      : m,
+                  ),
+                );
+                break;
+              case "branch_state":
+                if (event.ended) {
+                  setToast({
+                    message: `对话已结束: ${event.ending_summary || ""}`,
+                    type: "info",
+                  });
+                }
+                break;
+              case "error":
+                setToast({ message: event.message || "流式传输错误", type: "error" });
+                break;
+            }
+          }
+        } catch (err) {
+          const msg = err instanceof ApiError ? err.message : "发送失败";
+          setToast({ message: msg, type: "error" });
+          // Remove placeholder on error
+          setChatMessages((prev) => prev.filter((m) => m.id !== placeholderId));
+        }
+        setSendLoading(false);
+      };
+
       if (!currentBranchId) {
         // Lazy-create branch on first message
         const node = mainNodes.find((n) => n.id === selectedNodeId);
@@ -267,30 +334,18 @@ export default function RepoPage() {
         try {
           const branch = await createBranch(rId, snapId);
           setCurrentBranchId(branch.id);
-          const result = await sendBranchMessage(branch.id, text);
-          setChatMessages((prev) => [
-            ...prev,
-            { id: result.agent_message.id, role: "friend", text: result.agent_message.message_text },
-          ]);
+          await doStreamSend(branch.id);
         } catch (err) {
-          const msg = err instanceof ApiError ? err.message : "发送失败";
+          const msg = err instanceof ApiError ? err.message : "创建分支失败";
           setToast({ message: msg, type: "error" });
+          setSendLoading(false);
+          // Remove user message on failure
+          setChatMessages((prev) => prev.filter((m) => m.id !== newMsg.id));
         }
-        setSendLoading(false);
         return;
       }
-      setSendLoading(true);
-      try {
-        const result = await sendBranchMessage(currentBranchId, text);
-        setChatMessages((prev) => [
-          ...prev,
-          { id: result.agent_message.id, role: "friend", text: result.agent_message.message_text },
-        ]);
-      } catch (err) {
-        const msg = err instanceof ApiError ? err.message : "发送失败";
-        setToast({ message: msg, type: "error" });
-      }
-      setSendLoading(false);
+
+      await doStreamSend(currentBranchId);
     },
     [currentBranchId, mainNodes, selectedNodeId],
   );
