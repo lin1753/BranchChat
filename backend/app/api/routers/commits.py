@@ -72,6 +72,26 @@ def get_commit_messages(
                 ],
             })
 
+        if not topic_groups:
+            # Final fallback: all messages as single topic
+            topic_groups.append({
+                "title": "全部消息",
+                "summary": f"共 {len(raw_messages)} 条消息",
+                "message_count": len(raw_messages),
+                "messages": [
+                    CommitMessageItem(
+                        id=m.id,
+                        sender_role=m.sender_role,
+                        sender_name=m.sender_name,
+                        message_text=m.message_text,
+                        message_type=m.message_type,
+                        sent_at=m.sent_at,
+                        sequence_no=m.sequence_no,
+                    )
+                    for m in raw_messages
+                ],
+            })
+
         return {
             "data": {
                 "commit_id": commit_id,
