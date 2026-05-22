@@ -27,18 +27,20 @@ def list_repos(db: Session = Depends(get_db)) -> dict:
     repo_service = RepoService(db)
     repos = repo_service.list_repos()
 
-    items = [
-        RepoListItem(
-            id=repo.id,
-            name=repo.name,
-            friend_name=repo.friend_name,
-            status=repo.status,
-            created_at=repo.created_at,
-            updated_at=getattr(repo, 'updated_at', None),
-            stats={},
+    items = []
+    for repo in repos:
+        stats = repo_service.get_repo_stats(repo.id)
+        items.append(
+            RepoListItem(
+                id=repo.id,
+                name=repo.name,
+                friend_name=repo.friend_name,
+                status=repo.status,
+                created_at=repo.created_at,
+                updated_at=getattr(repo, 'updated_at', None),
+                stats=stats,
+            )
         )
-        for repo in repos
-    ]
 
     return {"data": items}
 
@@ -55,6 +57,7 @@ def rename_repo(repo_id: uuid.UUID, body: RenameRepoBody, db: Session = Depends(
             detail={"error": {"code": "not_found", "message": "Repository not found"}}
         )
 
+    stats = repo_service.get_repo_stats(repo.id) if repo else {}
     return {
         "data": RepoListItem(
             id=repo.id,
@@ -63,7 +66,7 @@ def rename_repo(repo_id: uuid.UUID, body: RenameRepoBody, db: Session = Depends(
             status=repo.status,
             created_at=repo.created_at,
             updated_at=getattr(repo, 'updated_at', None),
-            stats={},
+            stats=stats,
         )
     }
 
