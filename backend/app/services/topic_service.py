@@ -26,7 +26,7 @@ class TopicService:
 
         Returns:
             List of topic dicts, each with title, summary, start_seq, end_seq.
-            Falls back to single-topic (all messages) if LLM fails.
+            Falls back to single-topic (all messages) if LLM fails or returns empty.
         """
         raw_messages = self.commit_service.get_commit_messages(commit_id)
         if not raw_messages:
@@ -72,10 +72,15 @@ class TopicService:
                 if validated:
                     logger.info(f"LLM segmented commit {commit_id} into {len(validated)} topics")
                     return validated
+                logger.warning(
+                    f"LLM returned {len(topics)} topics but none matched messages, "
+                    f"falling back to single topic"
+                )
         except (LLMProviderError, Exception) as e:
             logger.warning(f"Topic segmentation LLM failed: {e}, falling back to single topic")
 
         # Fallback: entire commit as one topic
+        logger.info(f"Using fallback single-topic for commit {commit_id}")
         return [{
             "title": "全部消息",
             "summary": f"共 {len(raw_messages)} 条消息",
