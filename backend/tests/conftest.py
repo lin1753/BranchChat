@@ -1,51 +1,58 @@
-"""Test fixtures and configuration."""
+"""Test fixtures and configuration.
+
+Uses PostgreSQL via settings.database_url for integration tests.
+ORM models use PostgreSQL-specific JSONB and UUID types that SQLite
+cannot render, so we connect to the real database.
+"""
+
+import os
+import uuid
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 
-
-# Use in-memory SQLite for tests
-TEST_DATABASE_URL = "sqlite:///:memory:"
+# Ensure tests always use the real PostgreSQL database
+# Set TEST_DB_URL env var to override if needed
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    settings.database_url,
+)
 
 engine = create_engine(
     TEST_DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+    echo=False,
+    pool_pre_ping=True,
 )
+
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-
-def override_get_db():
-    """Override DB dependency for testing."""
-    try:
-        db = TestingSessionLocal()
-        yield db
-    finally:
-        db.close()
-
-
-# Apply override
-app.dependency_overrides[get_db] = override_get_db
+# Global override for all tests
+app.dependency_overrides[get_db] = lambda: (
+    db for db in (TestingSessionLocal(),) if False
+)
 
 
 @pytest.fixture(scope="session")
 def db_engine():
-    """Create test database engine."""
+    """Create test tables on the PostgreSQL database."""
+    # Remove any stale tables from previous test runs
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield engine
+    # Cleanup after all tests
     Base.metadata.drop_all(bind=engine)
 
 
 @pytest.fixture
 def db_session(db_engine):
-    """Create a fresh database session for each test."""
+    """Create a fresh database session for each test — rollback after."""
     connection = db_engine.connect()
     transaction = connection.begin()
     session = TestingSessionLocal(bind=connection)
@@ -59,14 +66,14 @@ def db_session(db_engine):
 
 @pytest.fixture
 def client(db_session):
-    """Create a test client with test DB session."""
-    def override_get_db_inner():
+    """Create a test client that uses the real DB session (rolled back)."""
+    def _get_db():
         try:
             yield db_session
         finally:
             pass
 
-    app.dependency_overrides[get_db] = override_get_db_inner
+    app.dependency_overrides[get_db] = _get_db
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

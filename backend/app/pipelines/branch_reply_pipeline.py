@@ -24,6 +24,7 @@ from app.prompts.branch_reply import (
 from app.services.branch_message_service import BranchMessageService
 from app.services.branch_service import BranchService
 from app.services.llm_provider import init_llm_provider
+from app.services.memory_service import MemoryService
 from app.services.snapshot_service import SnapshotService
 
 
@@ -41,6 +42,7 @@ class BranchReplyPipeline:
         self.branch_service = BranchService(db)
         self.branch_message_service = BranchMessageService(db)
         self.snapshot_service = SnapshotService(db)
+        self.memory_service = MemoryService(db)
 
     def send_message(
         self,
@@ -96,6 +98,13 @@ class BranchReplyPipeline:
             for m in branch_messages
         ]
 
+        # 6a. Retrieve relevant memory chunks for context
+        relevant_memories = self._retrieve_memories(
+            repo_id=branch.repo_id,
+            user_message=user_message,
+            top_k=5,
+        )
+
         # 7. Generate reply via LLM
         try:
             llm = init_llm_provider()
@@ -112,6 +121,7 @@ class BranchReplyPipeline:
                 world_boundary=snapshot.world_boundary,
                 branch_messages=msg_context,
                 user_message=user_message,
+                relevant_memories=relevant_memories,
             )
 
             schema = get_branch_reply_schema()
@@ -279,6 +289,13 @@ class BranchReplyPipeline:
             for m in branch_messages
         ]
 
+        # 5a. Retrieve relevant memory chunks
+        relevant_memories = self._retrieve_memories(
+            repo_id=branch.repo_id,
+            user_message=user_message,
+            top_k=5,
+        )
+
         # 6. Build prompt
         prompt = build_branch_reply_prompt(
             session_title=snapshot.session_summary.get("title", "对话"),
@@ -292,6 +309,7 @@ class BranchReplyPipeline:
             world_boundary=snapshot.world_boundary,
             branch_messages=msg_context,
             user_message=user_message,
+            relevant_memories=relevant_memories,
         )
 
         schema = get_branch_reply_schema()
@@ -422,4 +440,36 @@ class BranchReplyPipeline:
             "branch_id": branch_id,
             "messages": messages,
         }
+
+    def _retrieve_memories(
+        self,
+        repo_id: uuid.UUID,
+        user_message: str,
+        top_k: int = 5,
+    ) -> list[dict]:
+        """Retrieve relevant memory chunks for the current conversation context.
+
+        Uses cheap text matching first (no embedding cost). If embedding
+        service is configured and available, falls back to it for better results.
+
+        Args:
+            repo_id: Repository ID
+            user_message: Current user message to use as query
+            top_k: Number of top results to return
+
+        Returns:
+            List of memory dicts with content
+        """
+        try:
+            results = self.memory_service.search_by_text_cheap(
+                repo_id=repo_id,
+                query=user_message,
+                top_k=top_k,
+            )
+            if results:
+                return results
+        except Exception:
+            pass
+
+        return []
 

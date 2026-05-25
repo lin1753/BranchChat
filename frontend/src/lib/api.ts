@@ -258,3 +258,90 @@ export function sendBranchMessage(
     body: JSON.stringify({ message }),
   });
 }
+
+/**
+ * SSE event types from the stream endpoint.
+ */
+export interface SSEEvent {
+  type: "user_message" | "chunk" | "reply_complete" | "branch_state" | "done" | "error";
+  // user_message / reply_complete
+  id?: string;
+  sender_role?: string;
+  message_text?: string;
+  sequence_no?: number;
+  sent_at?: string;
+  // reply_complete only
+  index?: number;
+  // chunk
+  text?: string;
+  // branch_state
+  status?: string;
+  ended?: boolean;
+  ending_reason?: string | null;
+  ending_summary?: string | null;
+  diff_report_id?: string | null;
+  // error
+  code?: string;
+  message?: string;
+}
+
+/**
+ * Send a message to branch and stream the agent reply via SSE.
+ *
+ * Returns an object with:
+ * - stream: AsyncGenerator<SSEEvent> for reading events
+ * - abort: AbortController to cancel the stream
+ */
+export async function* streamBranchMessage(
+  branchId: string,
+  message: string,
+): AsyncGenerator<SSEEvent, void> {
+  const res = await fetch(
+    `${API_BASE}/api/branches/${branchId}/messages/stream`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    },
+  );
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const err = body?.error as ApiError | undefined;
+    throw new ApiError(
+      err?.code || "stream_error",
+      err?.message || `HTTP ${res.status}`,
+    );
+  }
+
+  const reader = res.body?.getReader();
+  if (!reader) throw new ApiError("stream_error", "No response body");
+
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n\n");
+      buffer = lines.pop() || "";
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data: ")) continue;
+        try {
+          const event: SSEEvent = JSON.parse(trimmed.slice(6));
+          yield event;
+          if (event.type === "done" || event.type === "error") return;
+        } catch {
+          // skip malformed events
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}

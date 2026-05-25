@@ -4,6 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.utils.context_utils import estimate_tokens, truncate_message_text
+
 
 class SessionEndJudgeResult(BaseModel):
     """Result of session end judgment."""
@@ -77,15 +79,26 @@ def build_session_end_judge_prompt(
     Returns:
         Formatted prompt string
     """
-    # Build message context
+    # Build message context with token budget
+    from app.utils.context_utils import SESSION_JUDGE_MAX_CONTEXT_TOKENS
+
     message_lines = []
+    tokens_used = 0
     for msg in messages:
         sender = msg.get("sender_name", msg.get("sender_role", "unknown"))
         content = msg.get("content", "").strip()
-        if content:
-            message_lines.append(f"{sender}: {content}")
+        if not content:
+            continue
+        content = truncate_message_text(content, max_chars=300)
+        line = f"{sender}: {content}"
+        line_tokens = estimate_tokens(line)
+        if tokens_used + line_tokens > SESSION_JUDGE_MAX_CONTEXT_TOKENS:
+            message_lines.append("…（剩余消息因上下文限制已省略）")
+            break
+        message_lines.append(line)
+        tokens_used += line_tokens
 
-    message_text = "\n".join(message_lines)
+    message_text = "\n".join(message_lines) if message_lines else "（无消息）"
 
     # Add time gap context
     time_info = ""

@@ -9,6 +9,7 @@ from app.services.llm_provider import (
     LLMProviderError,
     init_llm_provider,
 )
+from app.core.config import settings
 
 
 class TestLLMProvider:
@@ -136,7 +137,7 @@ class TestLLMProvider:
         """Test embed returns stub values for MVP."""
         result = provider.embed(["text1", "text2"])
         assert len(result) == 2
-        assert all(len(r) == 384 for r in result)  # default_embedding_dim
+        assert all(len(r) == settings.default_embedding_dim for r in result)
 
 
 class TestInitLLMProvider:

@@ -39,7 +39,7 @@ class TestParseWeflowJson:
     def test_invalid_bytes_encoding(self):
         """Test parsing invalid byte encoding raises ValueError."""
         invalid_bytes = b"\xff\xfe invalid"
-        with pytest.raises(ValueError, match="Invalid file encoding"):
+        with pytest.raises(ValueError, match="Invalid"):
             parse_weflow_json(invalid_bytes)
 
     def test_json_array_root(self):

@@ -44,3 +44,4 @@ class Repo(Base):
     snapshots = relationship("Snapshot", back_populates="repo", cascade="all, delete-orphan")
     branches = relationship("Branch", back_populates="repo", cascade="all, delete-orphan")
     diff_reports = relationship("DiffReport", back_populates="repo", cascade="all, delete-orphan")
+    memory_chunks = relationship("MemoryChunk", back_populates="repo", cascade="all, delete-orphan")

@@ -48,24 +48,26 @@ class LLMProvider:
                 )
         return self._session
 
-    def chat(self, messages: list[dict[str, str]], temperature: float | None = None) -> str:
+    def chat(self, messages: list[dict[str, str]], temperature: float | None = None, max_tokens: int | None = None) -> str:
         """Send chat completion request with retry logic.
 
         Args:
             messages: List of message dicts with 'role' and 'content' keys
             temperature: Optional temperature override
+            max_tokens: Optional max_tokens override
 
         Returns:
             Generated text response
         """
-        temp = temperature if temperature is not None else self.temperature
+        temp = temperature if temperature is not None else settings.llm_temperature_chat
+        tokens = max_tokens if max_tokens is not None else settings.llm_max_tokens_chat
 
         payload = {
             "model": self.chat_model,
             "messages": messages,
-            "max_tokens": 8192,
-            "temperature": 1.0,
-            "top_p": 0.95,
+            "max_tokens": tokens,
+            "temperature": min(temp, 2.0),
+            "top_p": settings.llm_top_p_chat,
         }
 
         # Retry configuration
@@ -109,6 +111,7 @@ class LLMProvider:
         prompt: str,
         schema: dict[str, Any],
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> dict[str, Any]:
         """Generate structured JSON completion with retry logic.
 
@@ -116,11 +119,13 @@ class LLMProvider:
             prompt: The prompt text
             schema: JSON schema for output validation
             temperature: Optional temperature override
+            max_tokens: Optional max_tokens override
 
         Returns:
             Parsed JSON response as dict
         """
-        temp = temperature if temperature is not None else self.temperature
+        temp = temperature if temperature is not None else settings.llm_temperature_json
+        tokens = max_tokens if max_tokens is not None else settings.llm_max_tokens_json
 
         schema_str = json.dumps(schema, indent=2, ensure_ascii=False)
         system_prompt = f"""You are a helpful assistant that outputs valid JSON.
@@ -138,9 +143,9 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
         payload = {
             "model": self.json_model,
             "messages": messages,
-            "max_tokens": 8192,
-            "temperature": 1.0,
-            "top_p": 0.95,
+            "max_tokens": tokens,
+            "temperature": min(temp, 2.0),
+            "top_p": settings.llm_top_p_json,
             "response_format": {"type": "json_object"},
         }
 
@@ -241,21 +246,24 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
         prompt: str,
         schema: dict[str, Any],
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> dict[str, Any]:
         """Generate branch reply using branch-specific model.
 
-        Uses llm_model_branch (deepseek-v4-flash) for faster responses.
+        Uses llm_model_branch for faster responses.
         Falls back to json_model if branch_model fails.
 
         Args:
             prompt: The prompt text
             schema: JSON schema for output validation
             temperature: Optional temperature override
+            max_tokens: Optional max_tokens override
 
         Returns:
             Parsed JSON response as dict
         """
-        temp = temperature if temperature is not None else self.temperature
+        temp = temperature if temperature is not None else settings.llm_temperature_branch
+        tokens = max_tokens if max_tokens is not None else settings.llm_max_tokens_branch
 
         schema_str = json.dumps(schema, indent=2, ensure_ascii=False)
         system_prompt = f"""You are a helpful assistant that outputs valid JSON.
@@ -273,9 +281,9 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
         payload = {
             "model": self.branch_model,
             "messages": messages,
-            "max_tokens": 8192,
-            "temperature": 1.0,
-            "top_p": 0.95,
+            "max_tokens": tokens,
+            "temperature": min(temp, 2.0),
+            "top_p": settings.llm_top_p_branch,
             "response_format": {"type": "json_object"},
         }
 
@@ -336,6 +344,7 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
         prompt: str,
         schema: dict[str, Any],
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ):
         """Stream branch reply tokens as a generator.
 
@@ -347,13 +356,15 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
             prompt: The prompt text
             schema: JSON schema for output validation
             temperature: Optional temperature override
+            max_tokens: Optional max_tokens override
 
         Yields:
             str: Text chunks from the LLM stream
         """
         import requests as req_lib
 
-        temp = temperature if temperature is not None else self.temperature
+        temp = temperature if temperature is not None else settings.llm_temperature_branch
+        tokens = max_tokens if max_tokens is not None else settings.llm_max_tokens_branch
 
         schema_str = json.dumps(schema, indent=2, ensure_ascii=False)
         system_prompt = f"""You are a helpful assistant that outputs valid JSON.
@@ -371,9 +382,9 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
         payload = {
             "model": self.branch_model,
             "messages": messages,
-            "max_tokens": 8192,
-            "temperature": 1.0,
-            "top_p": 0.95,
+            "max_tokens": tokens,
+            "temperature": min(temp, 2.0),
+            "top_p": settings.llm_top_p_branch,
             "response_format": {"type": "json_object"},
             "stream": True,
         }
@@ -410,10 +421,11 @@ Output ONLY valid JSON matching this schema. No markdown, no explanation."""
                 continue
 
     def embed(self, texts: list[str], model: str | None = None) -> list[list[float]]:
-        """Generate embeddings for texts (stub for MVP)."""
-        logger.warning("Embedding service is stubbed for MVP")
-        dim = settings.default_embedding_dim
-        return [[0.0] * dim for _ in texts]
+        """Generate embeddings for texts via embedding service."""
+        from app.services.embedding_service import init_embedding_service
+
+        svc = init_embedding_service()
+        return svc.embed(texts)
 
 
 # Singleton instance

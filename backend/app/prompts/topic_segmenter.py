@@ -4,6 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.utils.context_utils import build_message_context_with_seq
+
 
 class TopicItem(BaseModel):
     """A single topic extracted from messages."""
@@ -85,15 +87,9 @@ def build_topic_segmentation_prompt(messages: list[dict[str, Any]]) -> str:
     Returns:
         Formatted prompt string
     """
-    lines: list[str] = []
-    for m in messages:
-        seq = m.get("sequence_no", "?")
-        role = "我" if m.get("sender_role") == "user" else "对方"
-        name = m.get("sender_name", "")
-        label = name if name and role == "对方" else role
-        text = m.get("message_text", "")
-        lines.append(f"[{seq}] {label}: {text}")
-
-    messages_text = "\n".join(lines)
+    messages_text = build_message_context_with_seq(
+        messages,
+        max_tokens=5000,
+    )
 
     return TOPIC_SEGMENTATION_PROMPT.format(messages=messages_text)
